@@ -1,39 +1,310 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import { SplashScreen, Stack } from "expo-router";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import FeedbackButton from "../components/feedback/feedback-btn";
+import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
+import Constants from "expo-constants";
+import * as SecureStore from "expo-secure-store";
+import {
+  StyleSheet,
+  View,
+  Platform,
+  Text,
+  Modal,
+  Alert,
+  Vibration,
+  TouchableOpacity,
+  StatusBar,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { CARD_BORDER_COLOR, PRIMARY_BACKGROUND_COLOR } from "../constants";
+import { useFonts } from "expo-font";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { PaperProvider } from "react-native-paper";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+// // Configure notification behavior--
+// Notifications.setNotificationHandler({
+//   handleNotification: async () => {
+//     const appState = await Notifications.getLastNotificationResponseAsync();
+//     const isAppInForeground = appState === null; // `null` indicates the app is in the foreground
+//     return {
+//       shouldShowAlert: !isAppInForeground, // Show alerts only if the app is not in the foreground
+//       shouldPlaySound: !isAppInForeground,
+//       shouldSetBadge: !isAppInForeground,
+//     };
+//   },
+// });
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+  }),
+});
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+async function registerForPushNotificationsAsync() {
+  let token;
+
+  if (Platform.OS === "android") {
+    await Notifications.setNotificationChannelAsync("default", {
+      name: "default",
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250, 250, 250, 250],
+      lightColor: "#FF231F7C",
+      sound: "sound.wav", // Provide ONLY the base filename
+    });
+  }
+
+  if (Device.isDevice) {
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+
+    if (finalStatus !== "granted") {
+      alert("Failed to get push token for push notification!");
+      return;
+    }
+
+    token = await Notifications.getExpoPushTokenAsync({
+      projectId: Constants?.expoConfig?.extra?.eas.projectId,
+    });
+  }
+
+  return token;
+}
+
+const Layout: React.FC = () => {
+  const [notification, setNotification] =
+    useState<Notifications.Notification | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [expoPushToken, setExpoPushToken] = useState("");
+
+  const notificationListener =
+    useRef<ReturnType<typeof Notifications.addNotificationReceivedListener>>();
+  const responseListener = useRef<Notifications.Subscription | null>(null);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+    registerForPushNotificationsAsync().then(async (token) => {
+      if (token) {
+        console.log(token, "token");
+        setExpoPushToken(token.data);
+        console.log(token.data, "token");
+        await SecureStore.setItemAsync("device-id", token.data);
+      }
+    });
 
-  if (!loaded) {
+    notificationListener.current =
+      Notifications.addNotificationReceivedListener((notification) => {
+        console.log(notification.request.content.data, "notification");
+        // Trigger vibration when notification is received
+        if (Platform.OS === "android") {
+          // Longer vibration pattern: initial vibration followed by 3 pulses with gaps
+          Vibration.vibrate([0, 1000, 300, 500, 300, 500, 300, 500]);
+        } else {
+          Vibration.vibrate();
+        }
+        // setModalVisible(true);
+        if (notification?.request?.content?.data?.alertType == "rate-alert") {
+          setModalVisible(true);
+        }
+        setNotification(notification);
+      });
+
+    responseListener.current =
+      Notifications.addNotificationResponseReceivedListener((response) => {
+        // console.log(response, "response");
+        // if (notification?.date?.alertType == "rate-alert") {
+        //   setModalVisible(true);
+        // }
+      });
+
+    return () => {
+      if (notificationListener.current) {
+        notificationListener.current.remove();
+      }
+      if (responseListener.current) {
+        responseListener.current.remove();
+      }
+    };
+  }, []);
+
+  // useEffect(() => {
+  //   if (notification) {
+  //     console.log("Setting modal visible due to notification:", notification);
+  //     setModalVisible(true);
+  //   }
+  // }, [notification]);
+
+  const [fontsLoaded] = useFonts({
+    "Nunito-Bold": require("../assets/fonts/Nunito-Bold.ttf"),
+    "Nunito-Regular": require("../assets/fonts/Nunito-Regular.ttf"),
+    "Nunito-Medium": require("../assets/fonts/Nunito-Medium.ttf"),
+    "Nunito-Black": require("../assets/fonts/Nunito-Black.ttf"),
+    "Nunito-SemiBold": require("../assets/fonts/Nunito-SemiBold.ttf"),
+    "Nunito-Light": require("../assets/fonts/Nunito-Light.ttf"),
+    "OpenSans-ExtraBold": require("../assets/fonts/OpenSans-ExtraBold.ttf"),
+    "OpenSans-SemiBold": require("../assets/fonts/OpenSans-SemiBold.ttf"),
+    "OpenSans-Regular": require("../assets/fonts/OpenSans-Regular.ttf"),
+    "OpenSans-Bold": require("../assets/fonts/OpenSans-Bold.ttf"),
+  });
+
+  const onLayoutRootView = useCallback(async () => {
+    if (fontsLoaded) {
+      await SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
     return null;
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <StatusBar backgroundColor="black" translucent={true} />
+      <PaperProvider>
+        <View style={[styles.container]} onLayout={onLayoutRootView}>
+          <View style={{ flex: 1 }}>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+              }}
+            >
+              <Stack.Screen name="login" />
+              <Stack.Screen name="root" />
+            </Stack>
+            {/* <FeedbackButton /> */}
+            {/* <TouchableOpacity
+              style={{
+                position: "absolute",
+                top: 100,
+                right: 20,
+                backgroundColor: "#008EFF",
+                padding: 10,
+                borderRadius: 10,
+              }}
+              onPress={async () => {
+                console.log("pressed");
+                await Notifications.scheduleNotificationAsync({
+                  content: {
+                    title: "You've got mail! 📬",
+                    sound: "sound.wav", // Provide ONLY the base filename
+                  },
+                  trigger: {
+                    seconds: 5,
+                    channelId: "default",
+                  },
+                });
+              }}
+            >
+              <Ionicons name="checkmark-circle" size={50} color="white" />
+            </TouchableOpacity> */}
+          </View>
+        </View>
+      </PaperProvider>
+
+      {/* Notification Modal */}
+      <View
+        style={styles.modalContainer}
+        pointerEvents={modalVisible ? "auto" : "none"}
+      >
+        <Modal
+          animationType="fade"
+          visible={modalVisible}
+          transparent={true}
+          onRequestClose={() => {
+            setModalVisible(!modalVisible);
+          }}
+        >
+          <View style={styles.modalView}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setModalVisible(false)}
+            >
+              <Ionicons name="close" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+            <Ionicons
+              name="checkmark-done-circle-outline"
+              size={52}
+              color="#F8C957"
+            />
+            <Text
+              style={{
+                fontFamily: "OpenSans-SemiBold",
+                fontSize: 12,
+                color: "#FFFFFF",
+                marginRight: 20,
+                marginLeft: 20,
+              }}
+            >
+              RATE ALERT
+            </Text>
+            <Text
+              style={{
+                fontFamily: "OpenSans-SemiBold",
+                fontSize: 12,
+                color: "#FFFFFF",
+                marginRight: 20,
+                marginLeft: 20,
+              }}
+            >
+              {notification?.request.content.body || "Rate alert received"}
+            </Text>
+          </View>
+        </Modal>
+      </View>
+    </SafeAreaProvider>
   );
-}
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+  },
+  modalContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 9999,
+  },
+  modalView: {
+    backgroundColor: "#000000",
+    width: "85%",
+    height: 166,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: CARD_BORDER_COLOR,
+    padding: 35,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 999,
+    alignSelf: "center",
+    marginTop: "auto",
+    marginBottom: "auto",
+  },
+  closeButton: {
+    position: "absolute",
+    right: 10,
+    top: 10,
+    padding: 5,
+    zIndex: 1,
+  },
+});
+
+export default Layout;

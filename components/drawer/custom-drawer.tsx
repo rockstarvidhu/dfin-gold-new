@@ -1,0 +1,292 @@
+import { DrawerContentScrollView, DrawerItem } from "@react-navigation/drawer";
+import { Link, router } from "expo-router";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { PRIMARY_TEXT_COLOR } from "../../constants";
+import DrawerSingleItem from "./drawer-item";
+import LiveRate from "../../components/home/live_rate_header";
+import NovisLogo from "../../assets/novis-logo.svg";
+import { Api } from "../../api/api";
+import * as SecureStore from "expo-secure-store";
+import { API_URL } from "../../config";
+// import { toast } from "@backpackapp-io/react-native-toast";
+import { AntDesign } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import Toast from "react-native-toast-message";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+
+export default function CustomDrawerContent(props: any) {
+  // Create a new instance of the Api service
+  const apiService = new Api();
+
+  // Define the logout function
+  const logout = async () => {
+    // Retrieve the device ID from secure storage
+    const deviceId: any = await SecureStore.getItemAsync("device-id");
+
+    // Prepare the payload for the logout request
+    const payload = {
+      deviceId: deviceId,
+    };
+
+    try {
+      // Make the logout request to the API
+      const data: any = await apiService.auth.authControllerLogoutMobile(
+        payload,
+        {
+          baseUrl: API_URL,
+          format: "json",
+        }
+      );
+
+      // If the logout was successful (status 200)
+      if (data?.status == 200) {
+        // Remove the user ID and user data from secure storage
+        await SecureStore.deleteItemAsync("user-id");
+        await SecureStore.deleteItemAsync("user-data");
+
+        // Show a success toast message after a delay
+        setTimeout(() => {
+          Toast.show({
+            type: "success",
+            text1: "Logout successful.",
+            text2: "See you soon!",
+          });
+        }, 500);
+
+        // Redirect the user to the login page
+        router.replace("/login");
+      }
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: "Logout failed.",
+        text2: "Please try again.",
+      });
+      // Handle any errors that occurred during the API request
+      console.error("API request failed:", error);
+    }
+  };
+
+  const [primaryColor, setPrimaryColor] = useState<string>("");
+  const [secondaryColor, setSecondaryColor] = useState<string>("");
+
+  useEffect(() => {
+    // Load data from AsyncStorage when the component mounts
+    loadDataFromStorage();
+  }, []);
+
+  const loadDataFromStorage = async () => {
+    try {
+      // Retrieve company name and logo URI from AsyncStorage
+      const userDataString = await SecureStore.getItemAsync("user-data");
+      if (userDataString) {
+        const userData = await JSON.parse(userDataString);
+
+        setPrimaryColor(userData?.color?.primary);
+        setSecondaryColor(userData?.color?.secondary);
+      }
+    } catch (error) {
+      console.error("Error loading data from AsyncStorage:", error);
+    }
+  };
+  return (
+    <DrawerContentScrollView {...props} style={styles.drawerContentScrollView}>
+      <SafeAreaView>
+        <View style={styles.safeAreaView}>
+          <LiveRate />
+          {/* <NovisLogo height={40} width={77} />
+          <Text style={styles.liveRateHeaderText}>Novis Fintech FZC</Text> */}
+        </View>
+        <View style={styles.viewSpaceBetween}>
+          <View>
+            <Link
+              href={"/root/home/home-index"}
+              style={styles.linkStyle}
+              onPress={() => props.navigation.closeDrawer()}
+            >
+              <DrawerSingleItem title={"Live Rates"} iconName={"bar-graph"} />
+            </Link>
+
+            <View style={styles.borderLine}></View>
+            <Link
+              style={styles.linkStyle}
+              href={"/root/home/rate-alert"}
+              onPress={() => props.navigation.closeDrawer()}
+            >
+              <DrawerSingleItem title={"Rate Alert"} iconName={"sound"} />
+            </Link>
+            <View style={[styles.borderLine]}></View>
+            <Link
+              style={styles.linkStyle}
+              href={"/root/notifications"}
+              onPress={() => props.navigation.closeDrawer()}
+            >
+              <DrawerSingleItem
+                title={"Notification"}
+                iconName={"notification"}
+              />
+            </Link>
+            <View style={styles.borderLine}></View>
+            <Link
+              style={styles.linkStyle}
+              href={"/root/news"}
+              // href={"/root/news"}
+              onPress={() => {
+                props.navigation.navigate("news");
+                props.navigation.closeDrawer();
+              }}
+            >
+              <DrawerSingleItem title={"News"} iconName={"news"} />
+            </Link>
+            <View style={[styles.borderLine]}></View>
+
+            <Link
+              style={styles.linkStyle}
+              href={"/root/bank-details"}
+              onPress={() => props.navigation.closeDrawer()}
+            >
+              <DrawerSingleItem title={"Bank Details"} iconName={"open-book"} />
+            </Link>
+
+            <View style={[styles.borderLine]}></View>
+            <Link
+              style={styles.linkStyle}
+              href={"/root/home/contact-us"}
+              onPress={() => props.navigation.closeDrawer()}
+            >
+              <DrawerSingleItem title={"Contact Us"} iconName={"users"} />
+            </Link>
+            <View style={[styles.borderLine]}></View>
+            <Link
+              style={styles.linkStyle}
+              href={"/root/about-us"}
+              onPress={() => props.navigation.closeDrawer()}
+            >
+              <DrawerSingleItem
+                title={"About Us"}
+                iconName={"info-with-circle"}
+              />
+            </Link>
+
+            <View style={[styles.borderLine]}></View>
+            <TouchableOpacity
+              style={[
+                styles.setAlertBtn,
+                {
+                  backgroundColor: primaryColor,
+                  marginBottom: 10,
+                },
+              ]}
+              onPress={() => {
+                logout();
+              }}
+            >
+              <Text style={[styles.setAlertBtnText, { color: secondaryColor }]}>
+                Logout
+              </Text>
+              <MaterialIcons name="logout" size={18} color={secondaryColor} />
+              {/* <AntDesign name="logout" size={18} color={secondaryColor} /> */}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>
+    </DrawerContentScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  drawerContentScrollView: {
+    flex: 1,
+    backgroundColor: "#000000",
+    zIndex: 1,
+  },
+  safeAreaView: {
+    // height: "15%",
+    // flex: 1,
+    justifyContent: "flex-end",
+    height: 90,
+    // alignItems: "center",
+  },
+  viewSpaceBetween: {
+    justifyContent: "space-between",
+    flex: 1,
+    paddingTop: 30,
+  },
+  linkStyle: {
+    color: "white",
+    marginLeft: 40,
+    marginTop: 20,
+    // backgroundColor: "red",
+    paddingVertical: 5,
+  },
+  viewBottom: {
+    paddingBottom: 20,
+    marginLeft: 20,
+    marginTop: 30,
+  },
+  touchableOpacity: {
+    color: "white",
+    marginVertical: 20,
+    alignSelf: "flex-start",
+    marginLeft: 20,
+  },
+  container: {
+    flexDirection: "column",
+    height: "12%",
+
+    paddingHorizontal: 8,
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+  liveRateHeaderText: {
+    fontFamily: "Nunito-Bold",
+    color: PRIMARY_TEXT_COLOR,
+    fontSize: 12,
+  },
+  dateText: {
+    fontFamily: "Nunito-Medium",
+    color: PRIMARY_TEXT_COLOR,
+    fontSize: 13,
+    marginTop: 2,
+  },
+  borderLine: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    height: 0.5,
+    width: "80%",
+    marginTop: 17,
+
+    marginLeft: 40,
+    backgroundColor: "#858585",
+    opacity: 0.5,
+  },
+  logOutBorder: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    height: 0.5,
+    width: "85%",
+
+    backgroundColor: "#858585",
+    opacity: 0.5,
+  },
+  setAlertBtn: {
+    height: 38,
+    // backgroundColor: "#008EFF",
+    marginTop: 17,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 7,
+    width: "80%",
+    marginLeft: 39,
+    flexDirection: "row",
+  },
+  setAlertBtnText: {
+    fontFamily: "OpenSans-SemiBold",
+    fontSize: 14,
+    // color: "#FFFFFF",
+    marginRight: 10,
+  },
+});
