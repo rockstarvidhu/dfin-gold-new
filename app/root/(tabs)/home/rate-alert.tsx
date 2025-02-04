@@ -1,31 +1,35 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
   View,
   Text,
-  Platform,
-  TouchableWithoutFeedback,
   Keyboard,
   ScrollView,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from "react-native";
 import LiveRate from "../../../../components/home/live_rate_header";
 import DropDownPicker from "react-native-dropdown-picker";
 import { API_URL } from "../../../../config";
 import * as SecureStore from "expo-secure-store";
 import { AntDesign } from "@expo/vector-icons";
-import { closeSSE, initializeSSE } from "../../../../services/getRates";
 import AlertLoader from "../../../../components/home/alert_loader";
 import Toast from "react-native-toast-message";
 import { RATE_ALERT_CONSTANTS } from "../../../../constants/rate-alert";
 import { useSSE } from "../../../../context/sse-context";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { toastConfig } from "../../../../config/toast-config";
 import {
   CARD_BACKGROUND_COLOR,
   CARD_BORDER_COLOR,
 } from "../../../../constants";
+import AlertItem from "@/components/home/alert-item";
+import { FlatList, RefreshControl } from "react-native-gesture-handler";
+import { Api } from "@/api/api";
+import { ActivityIndicator } from "react-native-paper";
+import ConfirmModal from "@/components/home/confirm-modal";
+import { RateAlertShimmer } from "@/components/home/custom-home-loader";
 
 const Notifications = () => {
   const [items, setItems] = useState([
@@ -35,6 +39,7 @@ const Notifications = () => {
     { label: "995", value: "nineNineFive" },
     { label: "999.5", value: "tripleNinePointFive" },
   ]);
+
 
   const initialValue = items.length > 0 ? items[0].value : null;
   const [open, setOpen] = useState(false);
@@ -46,7 +51,75 @@ const Notifications = () => {
   const [secondaryColor, setSecondaryColor] = useState<string>("");
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
+  const apiService = new Api();
+  const [showDeleteAlert, setShowDeleteAlert] = useState(false);
 
+  const [alertToDelete, setAlertToDelete] = useState<string | null>(null);
+
+  const [alerts, setAlerts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Add this function to fetch alerts
+  const fetchAlerts = async (pageNumber = 1, isRefreshing = false) => {
+    try {
+      if (loading || (!hasMore && !isRefreshing)) return;
+
+      setLoading(true);
+      const deviceId = await SecureStore.getItemAsync("device-id");
+
+      const response = await fetch(
+        `${API_URL}/alerts?deviceId=${deviceId}&page=${pageNumber}&perPage=5`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        if (isRefreshing) {
+          setAlerts(data.alerts);
+        } else {
+          setAlerts(prev => [...prev, ...data.alerts]);
+        }
+        setHasMore(data.alerts.length === 5);
+      } else {
+        console.error('Error fetching alerts:', data);
+      }
+    } catch (error) {
+      console.error('Error fetching alerts:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  // Add useEffect to fetch initial data
+  useEffect(() => {
+    fetchAlerts(1);
+  }, []);
+
+  // Handle refresh
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    setPage(1);
+    fetchAlerts(1, true);
+  }, []);
+
+  // Handle load more
+  const handleLoadMore = () => {
+    if (!loading && hasMore) {
+      const nextPage = page + 1;
+      setPage(nextPage);
+      fetchAlerts(nextPage);
+    }
+  };
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       "keyboardDidShow",
@@ -117,6 +190,7 @@ const Notifications = () => {
     fetch(apiUrl, options)
       .then((response) => response.json())
       .then((data) => {
+        handleRefresh();
         Toast.show({
           type: "success",
           text1: "Rate alert set successfully!",
@@ -130,6 +204,40 @@ const Notifications = () => {
           text2: "Please try again.",
         });
       });
+  };
+
+
+
+  const handleDeleteAlert = async (alertId: string) => {
+    const options = {
+      method: "DELETE",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+    };
+    const apiUrl = `${API_URL}/alerts/${alertId}`;
+
+    fetch(apiUrl, options)
+      .then((response) => response.json())
+      .then((data) => {
+        handleRefresh();
+        setAlertToDelete(null);
+        setShowDeleteAlert(false);
+        Toast.show({
+          type: "success",
+          text1: "Rate alert deleted successfully!",
+          text2: "You will be notified.",
+        });
+      })
+      .catch((error) => {
+        Toast.show({
+          type: "error",
+          text1: "Failed to delete rate alert.",
+          text2: "Please try again.",
+        });
+      });
+
   };
 
   useEffect(() => {
@@ -156,6 +264,39 @@ const Notifications = () => {
     loadDataFromStorage();
   }, []);
 
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+    const paddingToBottom = 20; // how far from the bottom you want to trigger loading more
+
+    if (!loading && hasMore &&
+      (layoutMeasurement.height + contentOffset.y >=
+        contentSize.height - paddingToBottom)) {
+      handleLoadMore();
+    }
+  };
+
+
+  const onDeleteClick = (alertId: string) => {
+    setAlertToDelete(alertId);
+    setShowDeleteAlert(true);
+  }
+
+  //if (true) {
+  //  return < RateAlertShimmer />
+  //}
+  //
+  //
+  //
+  //
+  if (!liveRates) {
+    return (
+
+      <View style={styles.mainContainer}>
+        <RateAlertShimmer />
+      </View>
+    )
+  }
+
   return (
     <SafeAreaView style={styles.mainContainer}>
       <ScrollView
@@ -166,11 +307,22 @@ const Notifications = () => {
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        onScroll={handleScroll}
+        scrollEventThrottle={400} // Adjust this value as needed
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#ffffff"
+            colors={["#ffffff"]}
+          />
+        }
       >
         <LiveRate />
         <Text style={styles.rateAlertText}>
           {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
         </Text>
+
         <DropDownPicker
           open={open}
           value={priceType || initialValue}
@@ -188,6 +340,11 @@ const Notifications = () => {
             <AntDesign name="caretup" size={12} color="#FFFFFF" />
           )}
           dropDownContainerStyle={styles.dropDownContainerStyle}
+          TickIconComponent={({ style }) => (
+            <AntDesign name="checkcircleo" size={13} color="#FFFFFF" />
+          )}
+
+
         />
         {liveRates && priceType !== null && liveRates[priceType]?.bid ? (
           <Text style={styles.dropDownTextCurrentStyle}>
@@ -232,8 +389,42 @@ const Notifications = () => {
           </Text>
         </TouchableOpacity>
 
+        {/* Alerts Section */}
+        <View style={styles.alertsContainer}>
+          {alerts.map((item, index) => (
+            <AlertItem
+              key={item._id?.toString() || index.toString()}
+              alertItem={item}
+              onDeleteClick={onDeleteClick}
+            />
+          ))}
+
+          {/* Loading indicator */}
+          {loading && !refreshing && (
+            <View style={styles.loaderContainer}>
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            </View>
+          )}
+
+          {/* Empty state */}
+          {!loading && alerts.length === 0 && (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No alerts found</Text>
+            </View>
+          )}
+        </View>
       </ScrollView>
 
+      <ConfirmModal
+        visible={showDeleteAlert}
+        onConfirm={() => {
+          handleDeleteAlert(alertToDelete ?? "");
+        }}
+        onCancel={() => {
+          setShowDeleteAlert(false);
+        }}
+        description="Do you want to delete this alarm?"
+      />
       <Toast />
     </SafeAreaView>
   );
@@ -246,6 +437,10 @@ const styles = StyleSheet.create({
   },
   scrollContentKeyboard: {
     paddingBottom: 40,
+  },
+  alertsContainer: {
+    marginTop: 20,
+    //paddingHorizontal: 16,
   },
   mainContainer: {
     backgroundColor: "#000000",
@@ -278,6 +473,7 @@ const styles = StyleSheet.create({
     backgroundColor: CARD_BACKGROUND_COLOR,
     borderColor: CARD_BORDER_COLOR,
     marginTop: 20,
+    borderWidth: 0.4,
   },
   dropDownTextCurrentStyle: {
     fontFamily: "OpenSans-ExtraBold",
@@ -345,6 +541,30 @@ const styles = StyleSheet.create({
     marginRight: 20,
     textTransform: "uppercase",
     marginLeft: 20,
+  },
+  alertListContainer: {
+    height: 300,
+    marginTop: 20,
+    //backgroundColor: CARD_BACKGROUND_COLOR,
+    borderRadius: 9,
+  },
+  alertListContent: {
+    paddingVertical: 10,
+  },
+  loaderContainer: {
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  emptyText: {
+    color: '#FFFFFF',
+    fontFamily: 'OpenSans-Regular',
+    fontSize: 14,
   },
 });
 

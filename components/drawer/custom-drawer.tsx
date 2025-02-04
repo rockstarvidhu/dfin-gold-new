@@ -2,7 +2,7 @@ import { DrawerContentScrollView, DrawerItem } from "@react-navigation/drawer";
 import { Link, router } from "expo-router";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { PRIMARY_TEXT_COLOR } from "../../constants";
+import { CARD_BACKGROUND_COLOR, CARD_BORDER_COLOR, PRIMARY_TEXT_COLOR } from "../../constants";
 import DrawerSingleItem from "./drawer-item";
 import LiveRate from "../../components/home/live_rate_header";
 import NovisLogo from "../../assets/novis-logo.svg";
@@ -198,8 +198,15 @@ export default function CustomDrawerContent(props: any) {
 const styles = StyleSheet.create({
   drawerContentScrollView: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: "#000000", // CARD_BACKGROUND_COLOR,
+    borderColor: CARD_BORDER_COLOR,
+    borderWidth: 0.4,
     zIndex: 1,
+    //borderRadius: 13,
+    //borderBottomLeftRadius: 20,
+    //borderTopLeftRadius: 20,
+    //borderTopRightRadius: 20,
+
   },
   safeAreaView: {
     // height: "15%",
@@ -254,7 +261,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    height: 0.5,
+    height: StyleSheet.hairlineWidth,
     width: "80%",
     marginTop: 17,
 

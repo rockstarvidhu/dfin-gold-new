@@ -5,6 +5,8 @@ import {
   Platform,
   Animated,
   Easing,
+  ScrollView,
+  View
 } from "react-native";
 import {
   PRIMARY_BACKGROUND_COLOR,
@@ -21,6 +23,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { useSSE } from "../../../../context/sse-context";
 import { toastConfig } from "../../../../config/toast-config";
+import HeaderLoader, { RateAlertShimmer } from "@/components/home/header-loader";
+import { GoldLoader } from "@/components/home/custom-home-loader";
 
 /**
  * Interface for metal rates
@@ -82,12 +86,19 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle={"light-content"} />
-      <LiveRate />
-      <GoldOzPricing rates={liveRates as MetalRates} />
-      <PriceChart rates={liveRates as MetalRates} />
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollViewContent}
+        showsVerticalScrollIndicator={true}
+      >
+        <LiveRate />
+        <GoldOzPricing rates={liveRates as MetalRates} />
+        <PriceChart rates={liveRates as MetalRates} />
+        {/* Add some extra content to ensure scrollability */}
+      </ScrollView>
 
       <BottomBanner />
-      {/* <Toasts /> */}
 
       <Toast config={toastConfig} />
     </SafeAreaView>
@@ -95,6 +106,27 @@ const Home = () => {
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    paddingTop: 30,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollViewContent: {
+    paddingHorizontal: 10,
+    paddingBottom: 320, // Adjust this value based on your BottomBanner height
+
+  },
+  bottomBannerContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    zIndex: 1000, // Ensure banner stays on top
+  },
   image: {
     flex: 1,
     backgroundColor: PRIMARY_BACKGROUND_COLOR,
@@ -114,15 +146,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "lightblue", // Adjust the background color as needed
   },
-  container: {
-    flex: 1,
-    flexDirection: "column",
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
-    // justifyContent: "center",
-    // alignItems: "center",
-    paddingHorizontal: 10,
-    paddingTop: 30,
-  },
+  //container: {
+  //  flex: 1,
+  //  flexDirection: "column",
+  //  backgroundColor: PRIMARY_BACKGROUND_COLOR,
+  //  // justifyContent: "center",
+  //  // alignItems: "center",
+  //  paddingHorizontal: 10,
+  //  paddingTop: 30,
+  //},
   container2: {
     overflow: "hidden",
   },

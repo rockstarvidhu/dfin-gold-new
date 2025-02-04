@@ -1,5 +1,7 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Platform } from "react-native";
 import React from "react";
+import { CARD_BORDER_COLOR } from "@/constants";
+import { NotificationShimmerLoader } from "../home/custom-home-loader";
 
 const NotificationItem = ({ notificationItem }) => {
   // Function to format a date string into a specific format
@@ -17,8 +19,8 @@ const NotificationItem = ({ notificationItem }) => {
       .getDate()
       .toString()
       .padStart(2, "0")}-${(inputDate.getMonth() + 1)
-      .toString()
-      .padStart(2, "0")}-${inputDate.getFullYear()}`;
+        .toString()
+        .padStart(2, "0")}-${inputDate.getFullYear()}`;
     return dateFormatted;
   }
 
@@ -44,55 +46,83 @@ const NotificationItem = ({ notificationItem }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titleText}>{notificationItem?.content}</Text>
-      <View style={styles.rowViewEnd}>
-        <Text style={styles.regularText}>
-          {formatDate(notificationItem?.createdAt)}
+      <View style={styles.contentContainer}>
+        <Text style={styles.titleText} numberOfLines={2}
+          ellipsizeMode="tail"
+        >
+          {notificationItem?.content}
         </Text>
-        <Text style={styles.smallText}>
-          {formatTime(notificationItem?.createdAt)}
-        </Text>
+        <View style={styles.rowViewEnd}>
+          <Text style={styles.regularText}>
+            {formatDate(notificationItem?.createdAt)}
+          </Text>
+          <Text style={styles.smallText}>
+            {formatTime(notificationItem?.createdAt)}
+          </Text>
+        </View>
       </View>
-      <View style={styles.divider}></View>
+      <View style={styles.dividerContainer}>
+        <View style={styles.divider} />
+      </View>
     </View>
   );
-};
+}
+
 const styles = StyleSheet.create({
   container: {
-    height: 90,
-    width: "100%",
+    minHeight: 90,
+    width: '100%',
     borderRadius: 9,
-    paddingTop: 5,
-    justifyContent: "space-between",
     marginBottom: 10,
   },
+  contentContainer: {
+    flex: 1,
+    paddingVertical: 12,
+    justifyContent: 'space-between',
+  },
   titleText: {
-    fontSize: 15,
-    fontFamily: "OpenSans-Bold",
-    color: "#FFFFFF",
+    fontSize: Platform.OS === 'ios' ? 15 : 14,
+    fontFamily: 'OpenSans-SemiBold',
+    //fontFamily: 'OpenSans-Bold',
+    //fontWeight: '200', // or '300' for lighter weight
+    color: '#FFFFFF',
+    flexWrap: 'wrap',
+    flexShrink: 1, // This helps with text truncation
+    paddingRight: 8,
   },
   rowViewEnd: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginTop: 8,
   },
   regularText: {
-    fontSize: 14,
-    fontFamily: "OpenSans-Regular",
-    color: "#FFFFFF",
+    fontSize: Platform.OS === 'ios' ? 14 : 12,
+    fontFamily: 'Nunito-Light',
+    color: '#FFFFFF',
     marginRight: 10,
   },
   smallText: {
-    fontSize: 12,
-    fontFamily: "OpenSans-Regular",
-    color: "#FFFFFF",
+    fontSize: Platform.OS === 'ios' ? 14 : 12,
+    fontFamily: 'Nunito-Light',
+    //fontFamily: 'OpenSans-Regular',
+    //fontWeight: 'light',
+    color: '#FFFFFF',
+  },
+  dividerContainer: {
+    width: '100%',
+    height: 1, // Fixed height container
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   divider: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    height: 0.5,
-    width: "100%",
-    backgroundColor: "#858585",
+    //marginVertical: 8,
+    height: StyleSheet.hairlineWidth, // Uses platform-specific minimum width
+    width: '100%',
+    backgroundColor: CARD_BORDER_COLOR,
+    opacity: 0.5, // Consistent opacity
+    borderWidth: Platform.OS === 'ios' ? 0.5 : 0.2, // Platform-specific border width
+    borderColor: CARD_BORDER_COLOR,
   },
 });
 export default NotificationItem;

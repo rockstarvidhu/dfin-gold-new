@@ -61,8 +61,8 @@ export const MyTabBar: React.FC<any> = ({ state, descriptors, navigation }) => {
               options.tabBarLabel !== undefined
                 ? options.tabBarLabel
                 : options.title !== undefined
-                ? options.title
-                : route.name;
+                  ? options.title
+                  : route.name;
 
             const isFocused = state.index === index;
 
@@ -173,12 +173,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    //backgroundColor: "transparent",
   },
   tabBarContainer: {
     paddingHorizontal: 15,
     paddingBottom: 15,
     paddingTop: 10,
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    backgroundColor: "transparent",
   },
   tabBarShadow: {
     backgroundColor: "#272727",

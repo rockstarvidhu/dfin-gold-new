@@ -16,6 +16,7 @@ import { API_URL } from "../../../config";
 import { NOTIFICATION_CONSTANTS } from "../../../constants";
 import { Entypo } from "@expo/vector-icons";
 import { useNavigation } from "expo-router";
+import { NotificationShimmerLoader } from "@/components/home/custom-home-loader";
 
 const Notifications = () => {
   const { height } = useWindowDimensions();
@@ -31,6 +32,7 @@ const Notifications = () => {
   const [notificationData, setNotificationData] = useState([]);
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Function to handle scroll events and trigger fetch data when reaching the end
   const handleScroll = (event: any) => {
@@ -46,6 +48,7 @@ const Notifications = () => {
 
   // Function to fetch notifications
   const fetchNotifications = async () => {
+    setIsLoading(true);
     const deviceId = await SecureStore.getItemAsync("device-id");
     let currUserID = await SecureStore.getItemAsync("user-id");
     const payload = {
@@ -65,14 +68,15 @@ const Notifications = () => {
         );
 
       if (data) {
-        console.log(data, "data");
         setNotificationData([...data?.notifications, ...notificationData]);
 
         setPage(page + 1);
       }
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       // Handle API request failure
-      console.error("API request failed:", error);
+      //console.error("API request failed:", error);
     }
   };
 
@@ -91,7 +95,7 @@ const Notifications = () => {
           setUserID(currUserID);
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
+        //console.error("Error fetching data:", error);
       }
     }
 
@@ -114,18 +118,27 @@ const Notifications = () => {
         scrollEventThrottle={16}
         contentContainerStyle={styles.scrollView}
       >
-        {notificationData && notificationData.length > 0 ? (
-          notificationData.map((notificationItem, index) => (
-            <NotificationItem key={index} notificationItem={notificationItem} />
-          ))
-        ) : (
-          <View style={[styles.viewDetailsEmpty, { marginTop: height * 0.3 }]}>
-            <Entypo name="notifications-off" size={48} color="#FFFFFF" />
-            <Text style={styles.textNoDetails}>
-              {NOTIFICATION_CONSTANTS.EMPTY_NOTIFICATION_TITLE}
-            </Text>
-          </View>
-        )}
+        {isLoading && !notificationData.length ?
+          (
+            <View style={{ flex: 1, width: '100%', height: '100%' }}>
+              {Array(10).fill(0).map((_, index) => (
+                <NotificationShimmerLoader key={index} />
+              ))}))
+            </View>
+          )
+          :
+          notificationData && notificationData.length > 0 ? (
+            notificationData.map((notificationItem, index) => (
+              <NotificationItem key={index} notificationItem={notificationItem} />
+            ))
+          ) : (
+            <View style={[styles.viewDetailsEmpty, { marginTop: height * 0.3 }]}>
+              <Entypo name="notifications-off" size={48} color="#FFFFFF" />
+              <Text style={styles.textNoDetails}>
+                {NOTIFICATION_CONSTANTS.EMPTY_NOTIFICATION_TITLE}
+              </Text>
+            </View>
+          )}
       </ScrollView>
     </SafeAreaView>
   );

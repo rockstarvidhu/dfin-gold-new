@@ -17,6 +17,7 @@ import { Api } from "../../../../api/api";
 import { API_URL } from "../../../../config";
 import { NEWS_CONSTANTS } from "../../../../constants";
 import { FontAwesome } from "@expo/vector-icons";
+import { NewsCardShimmer } from "@/components/home/custom-home-loader";
 interface NewsProps {
   // Add any other props your component might receive
 }
@@ -32,6 +33,7 @@ const News: React.FC<NewsProps> = (props) => {
   // State variables for pagination
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   // State variable for user ID
   const [userID, setUserID] = useState<string | null>(null);
@@ -57,6 +59,8 @@ const News: React.FC<NewsProps> = (props) => {
 
   // Asynchronous function to fetch news
   const fetchNews = async () => {
+    setIsLoading(true);
+
     // Get device ID from secure storage
     const deviceId = await SecureStore.getItemAsync("device-id");
     let currUserID = await SecureStore.getItemAsync("user-id");
@@ -83,7 +87,9 @@ const News: React.FC<NewsProps> = (props) => {
         setNewsData([...data?.news, ...newsData]);
         setPage(page + 1);
       }
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       // Log error if API request fails
     }
   };
@@ -136,18 +142,28 @@ const News: React.FC<NewsProps> = (props) => {
         {/* news -cards */}
 
         {/* Render NewsCards dynamically based on newsData */}
-        {newsData && newsData.length > 0 ? (
-          newsData.map((newsItem, index) => (
-            <NewsCard key={index} newsItem={newsItem} />
-          ))
-        ) : (
-          <View style={[styles.viewDetailsEmpty, { marginTop: height * 0.3 }]}>
-            <FontAwesome name="newspaper-o" size={48} color="#FFFFFF" />
-            <Text style={styles.textNoDetails}>
-              {NEWS_CONSTANTS.NEWS_EMPTY_TITLE}
-            </Text>
-          </View>
-        )}
+        {
+          isLoading && !newsData.length ?
+            (
+              <View style={{ flex: 1, width: '100%', height: '100%' }}>
+                {Array(10).fill(0).map((_, index) => (
+                  <NewsCardShimmer key={index} />
+                ))}
+              </View>
+            )
+            :
+            newsData && newsData.length > 0 ? (
+              newsData.map((newsItem, index) => (
+                <NewsCard key={index} newsItem={newsItem} />
+              ))
+            ) : (
+              <View style={[styles.viewDetailsEmpty, { marginTop: height * 0.3 }]}>
+                <FontAwesome name="newspaper-o" size={48} color="#FFFFFF" />
+                <Text style={styles.textNoDetails}>
+                  {NEWS_CONSTANTS.NEWS_EMPTY_TITLE}
+                </Text>
+              </View>
+            )}
       </ScrollView>
     </SafeAreaView>
   );

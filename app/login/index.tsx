@@ -40,6 +40,7 @@ const Login = () => {
   const guestLogin = async () => {
     // Get device ID using expo-device
     const deviceId = await SecureStore.getItemAsync("device-id");
+    //const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]"
     setExpoPushToken(deviceId ?? "");
     if (!deviceId) return;
 
@@ -76,6 +77,7 @@ const Login = () => {
       // Replace the current route with the root route
       router.replace("/root");
     } catch (error) {
+
       Toast.show({
         type: "error",
         text1: "Unable to log in.",

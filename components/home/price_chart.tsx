@@ -8,11 +8,12 @@ import {
   PRIMARY_BACKGROUND_COLOR,
   PRIMARY_TEXT_COLOR,
 } from "../../constants";
-import PriceChartLoader from "./price_chart_loader";
 import {
   GoldOzPricingProps,
   MetalRates,
 } from "../../app/root/(tabs)/home/home-index";
+import CustomHomeLoader, { GoldLoader } from "./custom-home-loader";
+import CustomDrawerContent from "../drawer/custom-drawer";
 
 // Define a type for the keys of MetalRates
 type MetalRatesKeys = keyof MetalRates;
@@ -27,7 +28,7 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
   }, [rates]);
 
   if (isLoading) {
-    return <PriceChartLoader />;
+    return <CustomHomeLoader />;
   }
 
   const thetaKeys: MetalRatesKeys[] = Object.keys(rates) as MetalRatesKeys[];
@@ -63,10 +64,12 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
               {theta == "gramPrice"
                 ? "GRAM"
                 : theta == "ttbPrice"
-                ? "TTB"
-                : theta == "nineNineFive"
-                ? "995"
-                : "999.5"}
+                  ? "TTB"
+                  : theta == "nineNineFive"
+                    ? "995"
+                    : theta == "tripleNinePointFive"
+                      ? "999.5"
+                      : "Silver OZ"}
             </Text>
           </View>
           <View style={styles.verticalLine} />
@@ -85,7 +88,12 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
       ))}
     </View>
   ) : (
-    <PriceChartLoader />
+    <View
+      style={styles.container}
+    >
+      <CustomHomeLoader />
+    </View>
+    //<PriceChartLoader />
   );
 };
 
@@ -113,7 +121,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   metalColumn: {
-    flex: 1,
+    flex: 0.6,
+    //flex: 1
   },
   verticalLine: {
     width: 1,
@@ -128,11 +137,11 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   bidContainer: {
-    flex: 0.9,
+    flex: 1,
     alignItems: "center",
   },
   askContainer: {
-    flex: 0.9,
+    flex: 1,
     alignItems: "center",
   },
   goldTitleTextBold: {

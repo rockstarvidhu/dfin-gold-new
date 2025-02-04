@@ -8,7 +8,7 @@ import { useNavigation, router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
 import { NEWS_CONSTANTS } from "../../../../constants";
 
-interface NewsDetailProps {}
+interface NewsDetailProps { }
 
 const NewsDetail: React.FC<NewsDetailProps> = () => {
   // Use local search parameters
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   titleText: {
     color: "#FFFFFF",
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "OpenSans-Bold",
     textAlign: "left",
   },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   dateText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Nunito-Light",
     alignSelf: "flex-start",
     // marginLeft: 10,
     marginTop: 5,

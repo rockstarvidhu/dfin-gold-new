@@ -9,9 +9,16 @@ const LiveRate = () => {
   const [companyName, setCompanyName] = useState<string | undefined>();
 
   useEffect(() => {
+
     // Load data from AsyncStorage when the component mounts
     loadDataFromStorage();
   }, []);
+
+
+  useEffect(() => {
+    console.log("LiveRate useEffect", logoUri, companyName);
+  },
+    [logoUri, companyName]);
 
   const loadDataFromStorage = async () => {
     try {
@@ -19,10 +26,6 @@ const LiveRate = () => {
       const userDataString = await SecureStore.getItemAsync("user-data");
       if (userDataString) {
         const userData = await JSON.parse(userDataString);
-
-        // Set the company name and logo URI
-        setCompanyName(userData?.name);
-        setLogoUri(userData?.logo);
       }
     } catch (error) {
       console.error("Error loading data from AsyncStorage:", error);
@@ -33,12 +36,15 @@ const LiveRate = () => {
     <View style={styles.mainContainer}>
       <Image
         source={{
-          uri: logoUri,
+          uri:
+            logoUri,
+          //"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/1024px-React-icon.svg.png"
         }}
         style={{
           height: 40,
           width: 77,
         }}
+        resizeMode="contain"
       />
       {/* <NovisLogo height={40} width={77} /> */}
       <Text style={styles.liveRateHeaderText}>{companyName}</Text>

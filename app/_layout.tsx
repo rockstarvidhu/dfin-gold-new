@@ -1,4 +1,4 @@
-import { SplashScreen, Stack } from "expo-router";
+import { router, SplashScreen, Stack } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import FeedbackButton from "../components/feedback/feedback-btn";
 import * as Device from "expo-device";
@@ -15,6 +15,7 @@ import {
   Vibration,
   TouchableOpacity,
   StatusBar,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { CARD_BORDER_COLOR, PRIMARY_BACKGROUND_COLOR } from "../constants";
@@ -92,16 +93,17 @@ const Layout: React.FC = () => {
   useEffect(() => {
     registerForPushNotificationsAsync().then(async (token) => {
       if (token) {
-        console.log(token, "token");
         setExpoPushToken(token.data);
-        console.log(token.data, "token");
         await SecureStore.setItemAsync("device-id", token.data);
       }
     });
 
     notificationListener.current =
       Notifications.addNotificationReceivedListener((notification) => {
-        console.log(notification.request.content.data, "notification");
+
+
+        console.log(notification?.request?.content?.data.news, "notification");
+
         // Trigger vibration when notification is received
         if (Platform.OS === "android") {
           // Longer vibration pattern: initial vibration followed by 3 pulses with gaps
@@ -111,13 +113,34 @@ const Layout: React.FC = () => {
         }
         // setModalVisible(true);
         if (notification?.request?.content?.data?.alertType == "rate-alert") {
+
           setModalVisible(true);
+          setNotification(notification);
         }
-        setNotification(notification);
+        //else if (notification?.request?.content?.data?.alertType == "notification-alert") {
+        //  router.replace("/root/(tabs)/notifications");
+        //} else if (notification?.request?.content?.data?.alertType == "news-alert") {
+        //  router.replace("/root/(tabs)/news");
+        //}
       });
+
+
+
 
     responseListener.current =
       Notifications.addNotificationResponseReceivedListener((response) => {
+
+
+        if (response?.notification?.request?.content?.data?.alertType == "notification-alert") {
+          router.replace("/root/(tabs)/notifications");
+        }
+        else if (response?.notification?.request?.content?.data?.alertType == "news-alert") {
+          router.push({
+            pathname: "/root/(tabs)/news/news-details",
+            params: response?.notification?.request?.content?.data?.news,
+          });
+
+        }
         // console.log(response, "response");
         // if (notification?.date?.alertType == "rate-alert") {
         //   setModalVisible(true);
@@ -216,6 +239,7 @@ const Layout: React.FC = () => {
         <Modal
           animationType="fade"
           visible={modalVisible}
+          //visible={true}
           transparent={true}
           onRequestClose={() => {
             setModalVisible(!modalVisible);
@@ -228,10 +252,15 @@ const Layout: React.FC = () => {
             >
               <Ionicons name="close" size={24} color="#FFFFFF" />
             </TouchableOpacity>
-            <Ionicons
-              name="checkmark-done-circle-outline"
-              size={52}
-              color="#F8C957"
+            <Image
+              source={require("../assets/checkmark.png")}
+              style={{
+                width: 52,
+                height: 52,
+                marginBottom: 10,
+                //marginTop: 20,
+              }}
+              resizeMode="contain"
             />
             <Text
               style={{
@@ -240,6 +269,7 @@ const Layout: React.FC = () => {
                 color: "#FFFFFF",
                 marginRight: 20,
                 marginLeft: 20,
+                marginBottom: 5,
               }}
             >
               RATE ALERT

@@ -8,6 +8,7 @@ import {
 import React from "react";
 import { Link, router } from "expo-router";
 import { useNavigation } from "expo-router";
+import { CARD_BACKGROUND_COLOR, CARD_BORDER_COLOR } from "@/constants";
 
 interface NewsItem {
   title: string;
@@ -102,10 +103,10 @@ const styles = StyleSheet.create({
   },
   touchableOpacity: {
     height: 133,
-    backgroundColor: "#272727",
+    backgroundColor: CARD_BACKGROUND_COLOR,
     borderRadius: 9,
     borderWidth: 0.4,
-    borderColor: "#D6D6D6",
+    borderColor: CARD_BORDER_COLOR,
     padding: 20,
     justifyContent: "space-between",
   },
@@ -119,7 +120,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   regularText: {
-    fontSize: 14,
+    fontSize: 12,
     fontFamily: "OpenSans-Regular",
     color: "#FFFFFF",
   },
