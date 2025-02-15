@@ -5,8 +5,12 @@ import {
   BOX_BACKGROUND_COLOR,
   CARD_BACKGROUND_COLOR,
   CARD_BORDER_COLOR,
+  PRICE_CHART_COLOR,
   PRIMARY_BACKGROUND_COLOR,
+  PRIMARY_FONT_COLOR,
   PRIMARY_TEXT_COLOR,
+  YELLOW_BORDER_COLOR,
+  YELLOW_COLOR,
 } from "../../constants";
 import {
   GoldOzPricingProps,
@@ -38,7 +42,7 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
 
   return filteredThetaKeys?.length > 0 ? (
     <View style={styles.container}>
-      <View style={styles.singleLine}>
+      <View style={styles.singleLineFirst}>
         <View style={styles.metalColumn}>
           <Text style={[styles.goldTitleText, styles.goldTitleTextBold]}>
             METAL
@@ -64,12 +68,23 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
               {theta == "gramPrice"
                 ? "GRAM"
                 : theta == "ttbPrice"
-                  ? "TTB"
-                  : theta == "nineNineFive"
-                    ? "995"
-                    : theta == "tripleNinePointFive"
-                      ? "999.5"
-                      : "Silver OZ"}
+                ? "TTB"
+                : theta == "nineNineFive"
+                ? "995"
+                : theta == "tripleNinePointFive"
+                ? "999.5"
+                : "Silver OZ"}
+            </Text>
+            <Text style={[styles.goldTitleText, styles.subTitleText]}>
+              {theta == "gramPrice"
+                ? " 24k"
+                : theta == "ttbPrice"
+                ? ""
+                : theta == "nineNineFive"
+                ? ""
+                : theta == "tripleNinePointFive"
+                ? ""
+                : ""}
             </Text>
           </View>
           <View style={styles.verticalLine} />
@@ -88,9 +103,7 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
       ))}
     </View>
   ) : (
-    <View
-      style={styles.container}
-    >
+    <View style={styles.container}>
       <CustomHomeLoader />
     </View>
     //<PriceChartLoader />
@@ -103,38 +116,59 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     minHeight: "35%",
     marginTop: 20,
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
     paddingVertical: 20,
     paddingHorizontal: 8,
+  },
+  singleLineFirst: {
+    flexDirection: "row",
+    paddingVertical: 5,
+    backgroundColor: YELLOW_COLOR,
+    height: "20%",
+    // borderWidth: 0.4,
+    // borderColor: CARD_BORDER_COLOR,
+    maxHeight: 54,
+    borderRadius: 13,
+    alignItems: "center",
+    paddingLeft: 40,
+    marginBottom: 9,
   },
   singleLine: {
     flexDirection: "row",
     paddingVertical: 5,
-    backgroundColor: CARD_BACKGROUND_COLOR,
+    backgroundColor: PRICE_CHART_COLOR,
     height: "20%",
-    borderWidth: 0.4,
-    borderColor: CARD_BORDER_COLOR,
-    maxHeight: 58,
-    borderRadius: 9,
+    // borderWidth: 0.4,
+    // borderColor: CARD_BORDER_COLOR,
+    maxHeight: 51,
+    borderRadius: 13,
     alignItems: "center",
     paddingLeft: 40,
-    marginBottom: 6,
+    marginBottom: 2,
   },
   metalColumn: {
     flex: 0.6,
+    flexDirection: "row",
     //flex: 1
   },
   verticalLine: {
     width: 1,
     height: "80%",
-    backgroundColor: CARD_BORDER_COLOR,
+    backgroundColor: YELLOW_BORDER_COLOR,
     marginHorizontal: 10,
   },
   goldTitleText: {
-    color: PRIMARY_TEXT_COLOR,
+    color: PRIMARY_FONT_COLOR,
     fontSize: 14,
-    fontFamily: "Nunito-Medium",
+    fontFamily: "Manrope-Bold",
     textTransform: "uppercase",
+  },
+  subTitleText: {
+    color: PRIMARY_FONT_COLOR,
+    fontSize: 10,
+    fontFamily: "Manrope-Medium",
+    textTransform: "uppercase",
+    alignSelf: "flex-end",
   },
   bidContainer: {
     flex: 1,
@@ -145,11 +179,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   goldTitleTextBold: {
-    fontFamily: "OpenSans-Bold",
-    fontSize: 15,
+    fontFamily: "Manrope-Bold",
+    fontSize: 14,
   },
   goldTitleTextRegular: {
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Manrope-SemiBold",
   },
 });
 

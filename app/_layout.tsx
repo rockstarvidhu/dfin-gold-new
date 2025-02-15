@@ -100,8 +100,6 @@ const Layout: React.FC = () => {
 
     notificationListener.current =
       Notifications.addNotificationReceivedListener((notification) => {
-
-
         console.log(notification?.request?.content?.data.news, "notification");
 
         // Trigger vibration when notification is received
@@ -113,7 +111,6 @@ const Layout: React.FC = () => {
         }
         // setModalVisible(true);
         if (notification?.request?.content?.data?.alertType == "rate-alert") {
-
           setModalVisible(true);
           setNotification(notification);
         }
@@ -124,22 +121,21 @@ const Layout: React.FC = () => {
         //}
       });
 
-
-
-
     responseListener.current =
       Notifications.addNotificationResponseReceivedListener((response) => {
-
-
-        if (response?.notification?.request?.content?.data?.alertType == "notification-alert") {
+        if (
+          response?.notification?.request?.content?.data?.alertType ==
+          "notification-alert"
+        ) {
           router.replace("/root/(tabs)/notifications");
-        }
-        else if (response?.notification?.request?.content?.data?.alertType == "news-alert") {
+        } else if (
+          response?.notification?.request?.content?.data?.alertType ==
+          "news-alert"
+        ) {
           router.push({
             pathname: "/root/(tabs)/news/news-details",
             params: response?.notification?.request?.content?.data?.news,
           });
-
         }
         // console.log(response, "response");
         // if (notification?.date?.alertType == "rate-alert") {
@@ -175,6 +171,13 @@ const Layout: React.FC = () => {
     "OpenSans-SemiBold": require("../assets/fonts/OpenSans-SemiBold.ttf"),
     "OpenSans-Regular": require("../assets/fonts/OpenSans-Regular.ttf"),
     "OpenSans-Bold": require("../assets/fonts/OpenSans-Bold.ttf"),
+    "Manrope-Bold": require("../assets/fonts/Manrope-Bold.ttf"),
+    "Manrope-Regular": require("../assets/fonts/Manrope-Regular.ttf"),
+    "Manrope-Medium": require("../assets/fonts/Manrope-Medium.ttf"),
+    "Manrope-SemiBold": require("../assets/fonts/Manrope-SemiBold.ttf"),
+    "Manrope-Light": require("../assets/fonts/Manrope-Light.ttf"),
+    "Manrope-ExtraBold": require("../assets/fonts/Manrope-ExtraBold.ttf"),
+    "Manrope-ExtraLight": require("../assets/fonts/Manrope-ExtraLight.ttf"),
   });
 
   const onLayoutRootView = useCallback(async () => {

@@ -6,7 +6,7 @@ import {
   Animated,
   Easing,
   ScrollView,
-  View
+  View,
 } from "react-native";
 import {
   PRIMARY_BACKGROUND_COLOR,
@@ -23,8 +23,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { useSSE } from "../../../../context/sse-context";
 import { toastConfig } from "../../../../config/toast-config";
-import HeaderLoader, { RateAlertShimmer } from "@/components/home/header-loader";
+import HeaderLoader, {
+  RateAlertShimmer,
+} from "@/components/home/header-loader";
 import { GoldLoader } from "@/components/home/custom-home-loader";
+import { GradientWrapper } from "@/components/layout/gradient-wrapper";
+import PriceCard from "@/components/price-card";
 
 /**
  * Interface for metal rates
@@ -84,31 +88,41 @@ const Home = () => {
   }, [liveRates]);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle={"light-content"} />
+    <GradientWrapper>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={"light-content"} backgroundColor="transparent" />
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollViewContent}
-        showsVerticalScrollIndicator={true}
-      >
-        <LiveRate />
-        <GoldOzPricing rates={liveRates as MetalRates} />
-        <PriceChart rates={liveRates as MetalRates} />
-        {/* Add some extra content to ensure scrollability */}
-      </ScrollView>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollViewContent}
+          showsVerticalScrollIndicator={true}
+        >
+          <LiveRate />
+          <View
+            style={{
+              flex: 1,
+              paddingHorizontal: 8,
+            }}
+          >
+            <PriceCard />
+          </View>
+          {/* <GoldOzPricing rates={liveRates as MetalRates} /> */}
+          <PriceChart rates={liveRates as MetalRates} />
+          {/* Add some extra content to ensure scrollability */}
+        </ScrollView>
 
-      <BottomBanner />
+        {/* <BottomBanner /> */}
 
-      <Toast config={toastConfig} />
-    </SafeAreaView>
+        <Toast config={toastConfig} />
+      </SafeAreaView>
+    </GradientWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
     paddingTop: 30,
   },
   scrollView: {
@@ -117,19 +131,18 @@ const styles = StyleSheet.create({
   scrollViewContent: {
     paddingHorizontal: 10,
     paddingBottom: 320, // Adjust this value based on your BottomBanner height
-
   },
   bottomBannerContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
     zIndex: 1000, // Ensure banner stays on top
   },
   image: {
     flex: 1,
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
     padding: 10,
     paddingHorizontal: 10,
   },

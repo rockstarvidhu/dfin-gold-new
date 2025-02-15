@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     // backgroundColor: PRIMARY_COLOR,
 
     position: "absolute",
-    bottom: 8,
+    bottom: 4,
   },
 
   text: {

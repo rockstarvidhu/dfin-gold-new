@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
 import {
+  Image,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import NovisLogo from "../../assets/novis-logo.svg";
 import { LinearGradient } from "expo-linear-gradient";
+import { GradientWrapper } from "../../components/layout/gradient-wrapper";
 import { router } from "expo-router";
 import { Api } from "../../api/api";
 import * as Device from "expo-device";
@@ -19,6 +21,9 @@ import {
   CARD_BACKGROUND_COLOR,
   CARD_BORDER_COLOR,
   PRIMARY_BACKGROUND_COLOR,
+  RED_THEME_COLOR,
+  SECONDARY_COLOR,
+  YELLOW_COLOR,
 } from "../../constants";
 
 const Login = () => {
@@ -40,6 +45,7 @@ const Login = () => {
   const guestLogin = async () => {
     // Get device ID using expo-device
     const deviceId = await SecureStore.getItemAsync("device-id");
+    // const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]";
     //const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]"
     setExpoPushToken(deviceId ?? "");
     if (!deviceId) return;
@@ -75,9 +81,8 @@ const Login = () => {
       }, 500);
 
       // Replace the current route with the root route
-      router.replace("/root");
+      router.replace("/root/(tabs)/home/home-index");
     } catch (error) {
-
       Toast.show({
         type: "error",
         text1: "Unable to log in.",
@@ -118,7 +123,7 @@ const Login = () => {
       await SecureStore.setItemAsync("user-data", userDataString);
 
       // Replace the current route with the root route
-      router.replace("/root");
+      router.replace("/root/home/home-index");
 
       // Show a success toast
       Toast.show({
@@ -146,89 +151,111 @@ const Login = () => {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <NovisLogo height={55} width={96.85} />
-      <View style={styles.secondContainer}>
-        <Text style={styles.companyCodeText}>Enter company reference code</Text>
-        <TextInput
-          placeholder=""
-          style={styles.input}
-          value={companyCode}
-          onChangeText={(text) => {
-            setCompanyCode(text);
-            if (text.length > 5) {
-              changeBtnStats(true);
-            } else {
-              changeBtnStats(false);
-            }
-          }}
+    <GradientWrapper style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" />
+      <View style={styles.contentWrapper}>
+        <Image
+          source={require("../../assets/dfin-white.png")} // Local image path
+          style={styles.image} // Add the style you need for the image
         />
-
-        <View style={styles.btnContainer}>
-          {isSubmitBtnActive ? (
-            <TouchableOpacity
-              style={styles.activeBtn}
-              onPress={() => {
-                login();
-              }}
-            >
-              <LinearGradient
-                style={styles.gradientBtn}
-                colors={["#418BF8", "#186EF0"]}
-              >
-                <Text style={styles.continueText}>Continue</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity style={styles.inactiveBtn}>
-              <Text style={styles.inactiveText}>Continue</Text>
-            </TouchableOpacity>
-          )}
-
-          <View style={styles.dividerContainer}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-
-            <View style={styles.dividerLine} />
-          </View>
-
-          <TouchableOpacity
-            onPress={() => {
-              guestLogin();
+        <View style={styles.secondContainer}>
+          <Text style={styles.companyCodeText}>
+            Enter company reference code
+          </Text>
+          <TextInput
+            placeholder=""
+            style={styles.input}
+            value={companyCode}
+            onChangeText={(text) => {
+              setCompanyCode(text);
+              if (text.length > 5) {
+                changeBtnStats(true);
+              } else {
+                changeBtnStats(false);
+              }
             }}
-            style={styles.goToNovisContainer}
-          >
-            <Text style={styles.goToNovisText}>Go to Novis</Text>
-          </TouchableOpacity>
+          />
+
+          <View style={styles.btnContainer}>
+            {isSubmitBtnActive ? (
+              <TouchableOpacity
+                style={styles.activeBtn}
+                onPress={() => {
+                  login();
+                }}
+              >
+                <View
+                  style={[
+                    styles.gradientBtn,
+                    {
+                      backgroundColor: YELLOW_COLOR,
+                    },
+                  ]}
+                >
+                  <Text style={styles.continueText}>Continue</Text>
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity style={styles.inactiveBtn}>
+                <Text style={styles.inactiveText}>Continue</Text>
+              </TouchableOpacity>
+            )}
+
+            <View style={styles.dividerContainer}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or</Text>
+
+              <View style={styles.dividerLine} />
+            </View>
+
+            <TouchableOpacity
+              onPress={() => {
+                guestLogin();
+              }}
+              style={styles.goToNovisContainer}
+            >
+              <Text style={styles.goToNovisText}>Go to Dfin</Text>
+            </TouchableOpacity>
+          </View>
         </View>
+        <Toast />
       </View>
-      <Toast />
-    </View>
+    </GradientWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    flexDirection: "column",
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 20,
+    // flexDirection: "column",
+    // justifyContent: "center",
+    // alignItems: "center",
+    // paddingHorizontal: 20,
   },
   secondContainer: {
     flex: 1,
     maxHeight: 196,
     width: "100%",
     borderRadius: 9,
-    backgroundColor: PRIMARY_BACKGROUND_COLOR,
+    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
     paddingHorizontal: 18,
     // paddingTop: 40,
   },
-  image: {
+  contentWrapper: {
     flex: 1,
-    resizeMode: "cover",
+    flexDirection: "column",
+    paddingHorizontal: 20,
     justifyContent: "center",
+    alignItems: "center",
+  },
+  image: {
+    // flex: 1,
+    // resizeMode: "cover",
+    // justifyContent: "center",
+    width: 67,
+    height: 106,
+    marginBottom: 30,
+    marginTop: -100,
+    // resizeMode: "contain",
   },
   text: {
     color: "white",
@@ -238,29 +265,29 @@ const styles = StyleSheet.create({
     backgroundColor: "#000000a0",
   },
   companyCodeText: {
-    fontSize: 16,
+    fontSize: 14,
     marginBottom: 13,
-    fontFamily: "OpenSans-Regular",
-    color: "white",
+    fontFamily: "Manrope-Medium",
+    color: YELLOW_COLOR,
   },
   input: {
-    color: "#FFFFFF",
+    color: "#5D5D5D;",
     height: 43,
-    backgroundColor: CARD_BACKGROUND_COLOR,
+    backgroundColor: SECONDARY_COLOR,
     width: "100%",
     borderColor: CARD_BORDER_COLOR,
     borderWidth: 0.4,
     borderRadius: 5,
     paddingVertical: 4,
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Manrope-Medium",
     fontSize: 15,
     minHeight: 26,
     paddingHorizontal: 15,
   },
   goToNovisText: {
-    color: "#000000",
-    fontFamily: "OpenSans-Regular",
-    fontSize: 12,
+    color: RED_THEME_COLOR,
+    fontFamily: "Manrope-Medium",
+    fontSize: 14,
   },
   btnContainer: {
     justifyContent: "space-between",
@@ -274,13 +301,13 @@ const styles = StyleSheet.create({
     width: "100%",
     backgroundColor: "#EBEAEA",
     borderRadius: 6,
-    height: 33,
+    height: 38,
     justifyContent: "center",
     alignItems: "center",
   },
   activeBtn: {
     width: "100%",
-    height: 33,
+    height: 38,
   },
   gradientBtn: {
     width: "100%",
@@ -292,21 +319,21 @@ const styles = StyleSheet.create({
   continueText: {
     color: "white",
     fontFamily: "OpenSans-Regular",
-    fontSize: 12,
+    fontSize: 14,
   },
   inactiveBtn: {
     width: "100%",
-    backgroundColor: "#1B1A1A",
+    backgroundColor: YELLOW_COLOR,
     borderWidth: 0,
     borderRadius: 6,
-    height: 33,
+    height: 38,
     justifyContent: "center",
     alignItems: "center",
   },
   inactiveText: {
     color: "white",
     fontFamily: "OpenSans-Regular",
-    fontSize: 12,
+    fontSize: 14,
   },
   dividerContainer: {
     flexDirection: "row",
@@ -318,13 +345,13 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 0.7,
-    backgroundColor: CARD_BORDER_COLOR,
+    backgroundColor: YELLOW_COLOR,
   },
   dividerText: {
-    color: "white",
+    color: YELLOW_COLOR,
     marginHorizontal: 25,
-    fontSize: 12,
-    fontFamily: "OpenSans-Regular",
+    fontSize: 14,
+    fontFamily: "Manrope-Medium",
   },
 });
 
