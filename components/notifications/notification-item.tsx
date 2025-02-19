@@ -19,8 +19,8 @@ const NotificationItem = ({ notificationItem }) => {
       .getDate()
       .toString()
       .padStart(2, "0")}-${(inputDate.getMonth() + 1)
-        .toString()
-        .padStart(2, "0")}-${inputDate.getFullYear()}`;
+      .toString()
+      .padStart(2, "0")}-${inputDate.getFullYear()}`;
     return dateFormatted;
   }
 
@@ -47,9 +47,7 @@ const NotificationItem = ({ notificationItem }) => {
   return (
     <View style={styles.container}>
       <View style={styles.contentContainer}>
-        <Text style={styles.titleText} numberOfLines={2}
-          ellipsizeMode="tail"
-        >
+        <Text style={styles.titleText} numberOfLines={2} ellipsizeMode="tail">
           {notificationItem?.content}
         </Text>
         <View style={styles.rowViewEnd}>
@@ -66,62 +64,62 @@ const NotificationItem = ({ notificationItem }) => {
       </View>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     minHeight: 90,
-    width: '100%',
+    width: "100%",
     borderRadius: 9,
     marginBottom: 10,
   },
   contentContainer: {
     flex: 1,
     paddingVertical: 12,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
   titleText: {
-    fontSize: Platform.OS === 'ios' ? 15 : 14,
-    fontFamily: 'OpenSans-SemiBold',
+    fontSize: Platform.OS === "ios" ? 14 : 14,
+    fontFamily: "Manrope-SemiBold",
     //fontFamily: 'OpenSans-Bold',
     //fontWeight: '200', // or '300' for lighter weight
-    color: '#FFFFFF',
-    flexWrap: 'wrap',
+    color: "#FFFFFF",
+    flexWrap: "wrap",
     flexShrink: 1, // This helps with text truncation
     paddingRight: 8,
   },
   rowViewEnd: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginTop: 8,
   },
   regularText: {
-    fontSize: Platform.OS === 'ios' ? 14 : 12,
-    fontFamily: 'Nunito-Light',
-    color: '#FFFFFF',
+    fontSize: Platform.OS === "ios" ? 13 : 12,
+    fontFamily: "Manrope-Regular",
+    color: "#FFFFFF",
     marginRight: 10,
   },
   smallText: {
-    fontSize: Platform.OS === 'ios' ? 14 : 12,
-    fontFamily: 'Nunito-Light',
+    fontSize: Platform.OS === "ios" ? 14 : 12,
+    fontFamily: "Manrope-Regular",
     //fontFamily: 'OpenSans-Regular',
     //fontWeight: 'light',
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
   dividerContainer: {
-    width: '100%',
+    width: "100%",
     height: 1, // Fixed height container
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   divider: {
     //marginVertical: 8,
-    height: StyleSheet.hairlineWidth, // Uses platform-specific minimum width
-    width: '100%',
-    backgroundColor: CARD_BORDER_COLOR,
+    height: 1, // Uses platform-specific minimum width
+    width: "100%",
+    backgroundColor: "#A02727",
     opacity: 0.5, // Consistent opacity
-    borderWidth: Platform.OS === 'ios' ? 0.5 : 0.2, // Platform-specific border width
+    borderWidth: Platform.OS === "ios" ? 0.5 : 0.2, // Platform-specific border width
     borderColor: CARD_BORDER_COLOR,
   },
 });

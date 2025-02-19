@@ -1,16 +1,11 @@
 import { Tabs } from "expo-router";
 import { View, TouchableOpacity, StyleSheet, Keyboard } from "react-native";
-import {
-  BOX_BACKGROUND_COLOR,
-  PRIMARY_BACKGROUND_COLOR,
-  TAB_BAR_COLOR,
-} from "../../../../constants";
+import { TAB_BAR_COLOR } from "../../../../constants";
 import { useNavigation } from "@react-navigation/native";
 import { Entypo, MaterialIcons } from "@expo/vector-icons";
 import { SSEProvider } from "../../../../context/sse-context";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
-import { set } from "date-fns";
 
 export const MyTabBar: React.FC<any> = ({ state, descriptors, navigation }) => {
   const [primaryColor, setPrimaryColor] = useState<string>("");
@@ -173,43 +168,22 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
-    backgroundColor: "#771014",
+    margin: 0,
+    padding: 0,
   },
   tabBarContainer: {
-    margin: 0,
-    // flex: 1,
-    // paddingHorizontal: 15,
-    // paddingBottom: 15,
-    // paddingTop: 10,
-    backgroundColor: "#771014",
-    // backgroundColor: "green",
     padding: 0,
-    marginTop: 10,
-
-    // borderRadius: 40,
+    margin: 0,
+    height: "auto",
   },
   tabBarShadow: {
-    // backgroundColor: "#272727",
-    marginTop: 20,
     backgroundColor: "#771014",
-    // shadowColor: "#000",
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 4,
-    // },
-    // shadowOpacity: 0.3,
-    // shadowRadius: 4.65,
-    // elevation: 8,
   },
   tabBarInner: {
     flexDirection: "row",
     backgroundColor: TAB_BAR_COLOR,
     borderRadius: 30,
     padding: 10,
-    // marginTop: 7,
-    // borderWidth: 0.4,
-    // borderColor: "rgba(255, 255, 255, 0.1)",
   },
   tabBarItemStyle: {
     flex: 1,
@@ -218,6 +192,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: TAB_BAR_COLOR,
     borderRadius: 20,
-    // marginHorizontal: 4,
   },
 });

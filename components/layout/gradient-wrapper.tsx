@@ -1,5 +1,5 @@
 import React from "react";
-import { View, ViewProps, StyleSheet } from "react-native";
+import { View, ViewProps, StyleSheet, SafeAreaView } from "react-native";
 import Svg, { Defs, RadialGradient, Stop, Rect } from "react-native-svg";
 
 interface GradientWrapperProps extends ViewProps {
@@ -20,7 +20,7 @@ export const GradientWrapper: React.FC<GradientWrapperProps> = ({
           margin: 0,
           padding: 0,
         },
-        style,
+        // style,
       ]}
     >
       <Svg
@@ -63,5 +63,6 @@ const styles = StyleSheet.create({
     height: "100%",
     position: "relative",
     margin: 0,
+    backgroundColor: "blue",
   },
 });

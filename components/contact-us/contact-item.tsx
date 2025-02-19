@@ -3,7 +3,12 @@ import React, { useState } from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { Entypo } from "@expo/vector-icons";
 import { Linking } from "react-native";
-import { CARD_BACKGROUND_COLOR, CARD_BORDER_COLOR } from "../../constants";
+import {
+  CARD_BACKGROUND_COLOR,
+  CARD_BORDER_COLOR,
+  DARK_RED_FONT_COLOR,
+  PRICE_CHART_COLOR,
+} from "../../constants";
 
 interface ContactUsProps {
   title: any; // Define the type of title
@@ -54,13 +59,13 @@ const ContactItem: React.FC<ContactUsProps> = ({
       {!isShown && <View style={styles.absoluteFillObject}></View>}
       <View style={styles.viewIcon}>
         {type == "call" ? (
-          <FontAwesome name="phone" size={25} color="#000000" />
+          <FontAwesome name="phone" size={25} color="#C62127" />
         ) : type == "chat" ? (
-          <FontAwesome name="whatsapp" size={24} color="black" />
+          <FontAwesome name="whatsapp" size={24} color="#C62127" />
         ) : type == "mail" ? (
-          <Entypo name="mail" size={24} color="black" />
+          <Entypo name="mail" size={24} color="#C62127" />
         ) : (
-          <Entypo name="location-pin" size={24} color="black" />
+          <Entypo name="location-pin" size={24} color="#C62127" />
         )}
       </View>
       <Text style={styles.textTitle}>{title}</Text>
@@ -75,10 +80,10 @@ const styles = StyleSheet.create({
   touchableOpacity: {
     height: 140,
     width: "48%",
-    backgroundColor: CARD_BACKGROUND_COLOR,
+    backgroundColor: "#FFF6F6",
     borderRadius: 9,
-    borderWidth: 0.4,
-    borderColor: CARD_BORDER_COLOR,
+    // borderWidth: 0.4,
+    // borderColor: CARD_BORDER_COLOR,
     padding: 20,
     justifyContent: "space-between",
     marginBottom: 12,
@@ -96,23 +101,24 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 44,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: PRICE_CHART_COLOR,
     justifyContent: "center",
     alignItems: "center",
   },
   textTitle: {
     fontSize: 14,
-    fontFamily: "OpenSans-Bold",
-    color: "#FFFFFF",
+    fontFamily: "Manrope-Bold",
+    color: DARK_RED_FONT_COLOR,
   },
   viewRow: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
   textSubTitle: {
-    fontSize: 12,
-    fontFamily: "OpenSans-Regular",
-    color: "#FFFFFF",
+    fontSize: 10,
+    fontFamily: "Manrope-Regular",
+    color: DARK_RED_FONT_COLOR,
+    textAlign: "center",
   },
 });
 

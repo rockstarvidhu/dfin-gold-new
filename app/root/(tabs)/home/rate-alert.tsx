@@ -10,7 +10,6 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
-import LiveRate from "../../../../components/home/live_rate_header";
 import DropDownPicker from "react-native-dropdown-picker";
 import { API_URL } from "../../../../config";
 import * as SecureStore from "expo-secure-store";
@@ -23,6 +22,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import {
   CARD_BACKGROUND_COLOR,
   CARD_BORDER_COLOR,
+  CARD_WHITE,
+  DARK_RED_FONT_COLOR,
+  PRICE_CHART_COLOR,
 } from "../../../../constants";
 import AlertItem from "@/components/home/alert-item";
 import { FlatList, RefreshControl } from "react-native-gesture-handler";
@@ -30,16 +32,19 @@ import { Api } from "@/api/api";
 import { ActivityIndicator } from "react-native-paper";
 import ConfirmModal from "@/components/home/confirm-modal";
 import { RateAlertShimmer } from "@/components/home/custom-home-loader";
+import { GradientWrapper } from "@/components/layout/gradient-wrapper";
+import LogoHeader from "../../../../components/home/logo-header";
+import { RateAlertLoader } from "@/components/home/custom-loader";
 
 const Notifications = () => {
   const [items, setItems] = useState([
     { label: "Gold OZ", value: "ouncePriceUsd" },
-    { label: "GRAM", value: "gramPrice" },
+    { label: "GRAM 24K", value: "gramPrice" },
+    { label: "GRAM 22K", value: "gramNineOneSix" },
     { label: "TTB", value: "ttbPrice" },
     { label: "995", value: "nineNineFive" },
     { label: "999.5", value: "tripleNinePointFive" },
   ]);
-
 
   const initialValue = items.length > 0 ? items[0].value : null;
   const [open, setOpen] = useState(false);
@@ -71,11 +76,11 @@ const Notifications = () => {
       const deviceId = await SecureStore.getItemAsync("device-id");
 
       const response = await fetch(
-        `${API_URL}/alerts?deviceId=${deviceId}&page=${pageNumber}&perPage=5`,
+        `${API_URL}/alerts?deviceId=${deviceId}&page=${pageNumber}&perPage=6`,
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         }
       );
@@ -86,14 +91,14 @@ const Notifications = () => {
         if (isRefreshing) {
           setAlerts(data.alerts);
         } else {
-          setAlerts(prev => [...prev, ...data.alerts]);
+          setAlerts((prev) => [...prev, ...data.alerts]);
         }
-        setHasMore(data.alerts.length === 5);
+        setHasMore(data.alerts.length === 6);
       } else {
-        console.error('Error fetching alerts:', data);
+        console.error("Error fetching alerts:", data);
       }
     } catch (error) {
-      console.error('Error fetching alerts:', error);
+      console.error("Error fetching alerts:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -167,6 +172,7 @@ const Notifications = () => {
 
   const setAlert = async () => {
     const deviceId = await SecureStore.getItemAsync("device-id");
+    console.log("deviceId", deviceId);
     const params = {
       rateType: priceType,
       companyId: userID,
@@ -206,8 +212,6 @@ const Notifications = () => {
       });
   };
 
-
-
   const handleDeleteAlert = async (alertId: string) => {
     const options = {
       method: "DELETE",
@@ -237,7 +241,6 @@ const Notifications = () => {
           text2: "Please try again.",
         });
       });
-
   };
 
   useEffect(() => {
@@ -268,178 +271,192 @@ const Notifications = () => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     const paddingToBottom = 20; // how far from the bottom you want to trigger loading more
 
-    if (!loading && hasMore &&
-      (layoutMeasurement.height + contentOffset.y >=
-        contentSize.height - paddingToBottom)) {
+    if (
+      !loading &&
+      hasMore &&
+      layoutMeasurement.height + contentOffset.y >=
+        contentSize.height - paddingToBottom
+    ) {
       handleLoadMore();
     }
   };
 
-
   const onDeleteClick = (alertId: string) => {
     setAlertToDelete(alertId);
     setShowDeleteAlert(true);
-  }
+  };
 
-  //if (true) {
-  //  return < RateAlertShimmer />
-  //}
-  //
-  //
-  //
-  //
   if (!liveRates) {
     return (
-
-      <View style={styles.mainContainer}>
-        <RateAlertShimmer />
-      </View>
-    )
+      <GradientWrapper>
+        <RateAlertLoader />
+      </GradientWrapper>
+    );
   }
 
   return (
-    <SafeAreaView style={styles.mainContainer}>
-      <ScrollView
-        ref={scrollViewRef}
-        contentContainerStyle={[
-          styles.scrollContent,
-          isKeyboardVisible && styles.scrollContentKeyboard,
-        ]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        onScroll={handleScroll}
-        scrollEventThrottle={400} // Adjust this value as needed
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            tintColor="#ffffff"
-            colors={["#ffffff"]}
-          />
-        }
-      >
-        <LiveRate />
-        <Text style={styles.rateAlertText}>
-          {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
-        </Text>
-
-        <DropDownPicker
-          open={open}
-          value={priceType || initialValue}
-          items={items}
-          setOpen={setOpen}
-          setValue={setPriceType}
-          setItems={setItems}
-          containerStyle={{}}
-          style={styles.dropDownStyle}
-          textStyle={styles.dropDownTextStyle}
-          ArrowDownIconComponent={({ style }) => (
-            <AntDesign name="caretdown" size={12} color="#FFFFFF" />
-          )}
-          ArrowUpIconComponent={({ style }) => (
-            <AntDesign name="caretup" size={12} color="#FFFFFF" />
-          )}
-          dropDownContainerStyle={styles.dropDownContainerStyle}
-          TickIconComponent={({ style }) => (
-            <AntDesign name="checkcircleo" size={13} color="#FFFFFF" />
-          )}
-
-
-        />
-        {liveRates && priceType !== null && liveRates[priceType]?.bid ? (
-          <Text style={styles.dropDownTextCurrentStyle}>
-            {RATE_ALERT_CONSTANTS.CURRENT_RATE_TITLE}: ${" "}
-            <Text style={styles.priceWidthStyle}>
-              {liveRates && priceType !== null
-                ? liveRates[priceType]?.bid
-                : null}
-            </Text>
-          </Text>
-        ) : (
-          <View style={styles.currRateTextContainer}>
-            <Text style={styles.currRateText}>
-              {RATE_ALERT_CONSTANTS.CURRENT_RATE_TITLE}:{" "}
-            </Text>
-            <View style={styles.currRateLoader}>
-              <AlertLoader />
-            </View>
-          </View>
-        )}
-
-        <View style={styles.rateTypeContainer}>
-          <Text style={styles.rateTextStyle}>
-            {priceType == "ouncePriceUsd" ? "USD" : "AED"}
-          </Text>
-
-          <TextInput
-            inputMode="decimal"
-            style={styles.rateInputStyle}
-            value={targetPrice}
-            onChangeText={(text) => setTargetPrice(text)}
-          />
-        </View>
-        <TouchableOpacity
-          style={[styles.setAlertBtn, { backgroundColor: primaryColor }]}
-          onPress={() => {
-            setAlert();
-          }}
-        >
-          <Text style={[styles.setAlertBtnText, { color: secondaryColor }]}>
-            {RATE_ALERT_CONSTANTS.SET_ALERT_TITLE}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Alerts Section */}
-        <View style={styles.alertsContainer}>
-          {alerts.map((item, index) => (
-            <AlertItem
-              key={item._id?.toString() || index.toString()}
-              alertItem={item}
-              onDeleteClick={onDeleteClick}
+    <GradientWrapper>
+      <View style={styles.container}>
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={[
+            styles.scrollContent,
+            isKeyboardVisible && styles.scrollContentKeyboard,
+          ]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          onScroll={handleScroll}
+          scrollEventThrottle={400} // Adjust this value as needed
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              tintColor="#ffffff"
+              colors={["#ffffff"]}
             />
-          ))}
+          }
+        >
+          <View
+            style={{
+              marginBottom: 90,
+            }}
+          >
+            <LogoHeader />
+          </View>
+          <Text style={styles.rateAlertText}>
+            {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
+          </Text>
 
-          {/* Loading indicator */}
-          {loading && !refreshing && (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="small" color="#FFFFFF" />
+          <DropDownPicker
+            open={open}
+            value={priceType || initialValue}
+            items={items}
+            setOpen={setOpen}
+            setValue={setPriceType}
+            setItems={setItems}
+            containerStyle={{}}
+            style={styles.dropDownStyle}
+            textStyle={styles.dropDownTextStyle}
+            ArrowDownIconComponent={({ style }) => (
+              <AntDesign
+                name="caretdown"
+                size={12}
+                color={DARK_RED_FONT_COLOR}
+              />
+            )}
+            ArrowUpIconComponent={({ style }) => (
+              <AntDesign name="caretup" size={12} color={DARK_RED_FONT_COLOR} />
+            )}
+            dropDownContainerStyle={styles.dropDownContainerStyle}
+            TickIconComponent={({ style }) => (
+              <AntDesign
+                name="checkcircleo"
+                size={13}
+                color={DARK_RED_FONT_COLOR}
+              />
+            )}
+          />
+          {liveRates && priceType !== null && liveRates[priceType]?.bid ? (
+            <Text style={styles.dropDownTextCurrentStyle}>
+              {RATE_ALERT_CONSTANTS.CURRENT_RATE_TITLE}: ${" "}
+              <Text style={styles.priceWidthStyle}>
+                {liveRates && priceType !== null
+                  ? liveRates[priceType]?.bid
+                  : null}
+              </Text>
+            </Text>
+          ) : (
+            <View style={styles.currRateTextContainer}>
+              <Text style={styles.currRateText}>
+                {RATE_ALERT_CONSTANTS.CURRENT_RATE_TITLE}:{" "}
+              </Text>
+              <View style={styles.currRateLoader}>
+                <AlertLoader />
+              </View>
             </View>
           )}
 
-          {/* Empty state */}
-          {!loading && alerts.length === 0 && (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No alerts found</Text>
-            </View>
-          )}
-        </View>
-      </ScrollView>
+          <View style={styles.rateTypeContainer}>
+            <Text style={styles.rateTextStyle}>
+              {priceType == "ouncePriceUsd" ? "USD" : "AED"}
+            </Text>
 
-      <ConfirmModal
-        visible={showDeleteAlert}
-        onConfirm={() => {
-          handleDeleteAlert(alertToDelete ?? "");
-        }}
-        onCancel={() => {
-          setShowDeleteAlert(false);
-        }}
-        description="Do you want to delete this alarm?"
-      />
-      <Toast />
-    </SafeAreaView>
+            <TextInput
+              inputMode="decimal"
+              style={styles.rateInputStyle}
+              value={targetPrice}
+              onChangeText={(text) => setTargetPrice(text)}
+            />
+          </View>
+          <TouchableOpacity
+            style={[styles.setAlertBtn, { backgroundColor: primaryColor }]}
+            onPress={() => {
+              setAlert();
+            }}
+          >
+            <Text style={[styles.setAlertBtnText, { color: secondaryColor }]}>
+              {RATE_ALERT_CONSTANTS.SET_ALERT_TITLE}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Alerts Section */}
+          <View style={styles.alertsContainer}>
+            {alerts.map((item, index) => (
+              <AlertItem
+                key={item._id?.toString() || index.toString()}
+                alertItem={item}
+                onDeleteClick={onDeleteClick}
+              />
+            ))}
+
+            {/* Loading indicator */}
+            {loading && !refreshing && (
+              <View style={styles.loaderContainer}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              </View>
+            )}
+
+            {/* Empty state */}
+            {!loading && alerts.length === 0 && (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No alerts found</Text>
+              </View>
+            )}
+          </View>
+        </ScrollView>
+
+        <ConfirmModal
+          visible={showDeleteAlert}
+          onConfirm={() => {
+            handleDeleteAlert(alertToDelete ?? "");
+          }}
+          onCancel={() => {
+            setShowDeleteAlert(false);
+          }}
+          description="Do you want to delete this alarm?"
+        />
+        <Toast />
+      </View>
+    </GradientWrapper>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    padding: 0,
+    flex: 1,
+  },
   scrollContent: {
     paddingBottom: 40,
-    paddingHorizontal: 10,
+    paddingTop: 140,
+    paddingHorizontal: 25,
   },
   scrollContentKeyboard: {
     paddingBottom: 40,
   },
   alertsContainer: {
     marginTop: 20,
+    paddingHorizontal: 9,
     //paddingHorizontal: 16,
   },
   mainContainer: {
@@ -451,37 +468,37 @@ const styles = StyleSheet.create({
   rateAlertText: {
     color: "#FFFFFF",
     alignSelf: "center",
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-ExtraBold",
     fontSize: 17,
-    marginTop: 49,
+    // marginTop: 49,
   },
   dropDownStyle: {
-    backgroundColor: CARD_BACKGROUND_COLOR,
+    backgroundColor: PRICE_CHART_COLOR,
     marginTop: 34,
     height: 63,
-    borderWidth: 0.4,
-    borderColor: CARD_BORDER_COLOR,
+    borderWidth: 0,
+    borderRadius: 13,
+    // borderColor: CARD_BORDER_COLOR,
   },
   dropDownTextStyle: {
-    fontFamily: "OpenSans-ExtraBold",
-    fontSize: 13,
-    color: "#FFFFFF",
-    marginLeft: 5,
+    fontFamily: "Manrope-ExtraBold",
+    fontSize: 14,
+    color: DARK_RED_FONT_COLOR,
+    marginLeft: 10,
     textTransform: "uppercase",
   },
   dropDownContainerStyle: {
-    backgroundColor: CARD_BACKGROUND_COLOR,
-    borderColor: CARD_BORDER_COLOR,
+    backgroundColor: PRICE_CHART_COLOR,
     marginTop: 20,
-    borderWidth: 0.4,
+    borderWidth: 0,
   },
   dropDownTextCurrentStyle: {
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-ExtraBold",
     fontSize: 16,
     color: "#FFFFFF",
     alignSelf: "center",
     marginTop: 30,
-    textTransform: "uppercase",
+    // textTransform: "uppercase",
   },
   priceWidthStyle: {
     width: 100,
@@ -506,9 +523,7 @@ const styles = StyleSheet.create({
     width: 100,
   },
   rateTypeContainer: {
-    backgroundColor: CARD_BACKGROUND_COLOR,
-    borderWidth: 0.4,
-    borderColor: CARD_BORDER_COLOR,
+    backgroundColor: CARD_WHITE,
     marginTop: 31,
     height: 58,
     borderRadius: 9,
@@ -517,16 +532,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   rateTextStyle: {
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-Bold",
     fontSize: 14,
-    color: "#FFFFFF",
+    color: DARK_RED_FONT_COLOR,
     marginRight: 20,
     marginLeft: 20,
   },
   rateInputStyle: {
     width: "65%",
-    color: "#F8C957",
-    fontFamily: "OpenSans-ExtraBold",
+    color: "#CA7500",
+    fontFamily: "Manrope-Bold",
+    fontSize: 17,
   },
   setAlertBtn: {
     height: 44,
@@ -536,10 +552,10 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   setAlertBtnText: {
-    fontFamily: "OpenSans-SemiBold",
+    fontFamily: "Manrope-SemiBold",
     fontSize: 15,
     marginRight: 20,
-    textTransform: "uppercase",
+    // textTransform: "uppercase",
     marginLeft: 20,
   },
   alertListContainer: {
@@ -553,17 +569,17 @@ const styles = StyleSheet.create({
   },
   loaderContainer: {
     paddingVertical: 20,
-    alignItems: 'center',
+    alignItems: "center",
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingVertical: 20,
   },
   emptyText: {
-    color: '#FFFFFF',
-    fontFamily: 'OpenSans-Regular',
+    color: "#FFFFFF",
+    fontFamily: "OpenSans-Regular",
     fontSize: 14,
   },
 });

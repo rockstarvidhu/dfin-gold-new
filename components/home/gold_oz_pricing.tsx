@@ -14,7 +14,6 @@ import {
   GoldOzPricingProps,
   MetalRates,
 } from "../../app/root/(tabs)/home/home-index";
-import HeaderLoader from "./header-loader";
 import { GoldLoader } from "./custom-home-loader";
 
 const GoldOzPricing: React.FC<GoldOzPricingProps> = ({ rates }) => {
@@ -69,99 +68,111 @@ const GoldOzPricing: React.FC<GoldOzPricingProps> = ({ rates }) => {
     }
   }, [rates]);
 
-  return (
-    ouncePriceUSD?.bid ? (
-      <View style={styles.container}>
-        <View style={styles.leftPart}>
-          <Text style={[styles.goldTitleText, styles.goldTitleTextExtraBold]}>
-            Gold OZ
-          </Text>
-        </View>
-        <View style={styles.rightPart}>
-          <View style={styles.buyContainer}>
-            <View style={[styles.viewFlex, {
-              paddingBottom: 3,
-            }]}>
-              <Text style={[styles.goldTitleText, styles.goldTitleTextBold]}>
-                BID
-              </Text>
-            </View>
-            <View style={styles.buyPriceContainer}>
-              {ouncePriceUSD?.bid > 0 ? (
-                <View
-                  style={[
-                    styles.priceContainer,
-                    {
-                      backgroundColor: bidPriceIncreased
-                        ? "#00702D"
-                        : bidPriceDecreased
-                          ? "#910000"
-                          : "transparent",
-                      borderRadius: 5,
-                      paddingVertical: 4,
-                      paddingHorizontal: 4,
-                    },
-
-                  ]}
-                >
-                  <Text
-                    style={[styles.goldTitleText, styles.goldTitleTextSemiBold]}
-                  >
-                    $ {ouncePriceUSD?.bid}
-                  </Text>
-                </View>
-              ) : (
-                <PriceLoader />
-              )}
-            </View>
+  return ouncePriceUSD?.bid ? (
+    <View style={styles.container}>
+      <View style={styles.leftPart}>
+        <Text style={[styles.goldTitleText, styles.goldTitleTextExtraBold]}>
+          Gold OZ
+        </Text>
+      </View>
+      <View style={styles.rightPart}>
+        <View style={styles.buyContainer}>
+          <View
+            style={[
+              styles.viewFlex,
+              {
+                paddingBottom: 3,
+              },
+            ]}
+          >
+            <Text style={[styles.goldTitleText, styles.goldTitleTextBold]}>
+              BID
+            </Text>
           </View>
-          <View style={styles.sellContainer}>
-            <View style={[styles.viewFlex, {
-              paddingVertical: 4,
-            }]}>
-              <Text style={[styles.goldTitleText, styles.goldTitleTextBold, {
-                paddingTop: 6,
-              }]}>
-                ASK
-              </Text>
-            </View>
-            <View style={styles.viewFlexDirection}>
-              {ouncePriceUSD?.ask > 0 ? (
-                <View
-                  style={[
-                    styles.priceContainer,
-                    {
-                      backgroundColor: askPriceIncreased
-                        ? "#00702D"
-                        : askPriceDecreased
-                          ? "#910000"
-                          : "transparent",
-                      borderRadius: 5,
-                      paddingVertical: 4,
-                      paddingHorizontal: 4,
-                      marginTop: 3,
-                    },
-                  ]}
+          <View style={styles.buyPriceContainer}>
+            {ouncePriceUSD?.bid > 0 ? (
+              <View
+                style={[
+                  styles.priceContainer,
+                  {
+                    backgroundColor: bidPriceIncreased
+                      ? "#00702D"
+                      : bidPriceDecreased
+                      ? "#910000"
+                      : "transparent",
+                    borderRadius: 5,
+                    paddingVertical: 4,
+                    paddingHorizontal: 4,
+                  },
+                ]}
+              >
+                <Text
+                  style={[styles.goldTitleText, styles.goldTitleTextSemiBold]}
                 >
-                  <Text
-                    style={[styles.goldTitleText, styles.goldTitleTextSemiBold]}
-                  >
-                    $ {ouncePriceUSD?.ask}
-                  </Text>
-                </View>
-              ) : (
-
-                <PriceLoader />
-              )}
-            </View>
+                  $ {ouncePriceUSD?.bid}
+                </Text>
+              </View>
+            ) : (
+              <PriceLoader />
+            )}
+          </View>
+        </View>
+        <View style={styles.sellContainer}>
+          <View
+            style={[
+              styles.viewFlex,
+              {
+                paddingVertical: 4,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.goldTitleText,
+                styles.goldTitleTextBold,
+                {
+                  paddingTop: 6,
+                },
+              ]}
+            >
+              ASK
+            </Text>
+          </View>
+          <View style={styles.viewFlexDirection}>
+            {ouncePriceUSD?.ask > 0 ? (
+              <View
+                style={[
+                  styles.priceContainer,
+                  {
+                    backgroundColor: askPriceIncreased
+                      ? "#00702D"
+                      : askPriceDecreased
+                      ? "#910000"
+                      : "transparent",
+                    borderRadius: 5,
+                    paddingVertical: 4,
+                    paddingHorizontal: 4,
+                    marginTop: 3,
+                  },
+                ]}
+              >
+                <Text
+                  style={[styles.goldTitleText, styles.goldTitleTextSemiBold]}
+                >
+                  $ {ouncePriceUSD?.ask}
+                </Text>
+              </View>
+            ) : (
+              <PriceLoader />
+            )}
           </View>
         </View>
       </View>
-    ) : (
-      <View >
-        <GoldLoader />
-      </View>
-    )
+    </View>
+  ) : (
+    <View>
+      <GoldLoader />
+    </View>
   );
 };
 

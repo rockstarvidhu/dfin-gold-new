@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Animated, StyleSheet, Dimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { CARD_BACKGROUND_COLOR, CARD_BORDER_COLOR } from '@/constants';
+import React, { useEffect, useRef } from "react";
+import { View, Animated, StyleSheet, Dimensions } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { CARD_BACKGROUND_COLOR, CARD_BORDER_COLOR } from "@/constants";
 
-const { width } = Dimensions.get('window');
+const { width } = Dimensions.get("window");
 
 const ShimmerPlaceholder = ({ children, style }) => {
   const animatedValue = useRef(new Animated.Value(0)).current;
@@ -13,14 +13,14 @@ const ShimmerPlaceholder = ({ children, style }) => {
       Animated.sequence([
         Animated.timing(animatedValue, {
           toValue: 1,
-          duration: 1500, // Reduced duration for faster animation
+          duration: 3500, // Duration for the shimmer effect
           useNativeDriver: true,
         }),
         Animated.timing(animatedValue, {
           toValue: 0,
           duration: 0,
           useNativeDriver: true,
-        })
+        }),
       ])
     ).start();
 
@@ -31,24 +31,34 @@ const ShimmerPlaceholder = ({ children, style }) => {
 
   const translateX = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [-width, width],
+    outputRange: [-200, 200], // The translation is based on the width of the loader
   });
 
   return (
-    <View style={[{ backgroundColor: '#666363', overflow: 'hidden' }, style]}>
+    <View
+      style={[
+        {
+          width: 200,
+          height: 100,
+          backgroundColor: "transparent",
+          overflow: "hidden",
+        },
+        style,
+      ]}
+    >
       <Animated.View
         style={{
-          width: '100%',
-          height: '100%',
-          position: 'absolute',
+          width: 200, // This is the width of the loader container
+          height: "100%", // Full height of the container
+          position: "absolute",
           transform: [{ translateX }],
         }}
       >
         <LinearGradient
-          colors={['#666363', '#D0D0D0', '#666363']}
+          colors={["#A96100", "rgba(255, 169, 169, 0.03)", "#A96100"]} // Gradient colors for shimmer effect
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
-          locations={[0, 0.5, 0.97]} // This creates the 3% gradient effect at the end
+          locations={[0, 0.5, 0.97]} // Creating a gradient with a small section at the end
           style={{ flex: 1 }}
         />
       </Animated.View>
@@ -56,6 +66,7 @@ const ShimmerPlaceholder = ({ children, style }) => {
     </View>
   );
 };
+
 const CustomShimmerLoader = () => {
   return (
     <View style={styles.container}>
@@ -82,8 +93,6 @@ const CustomShimmerLoader = () => {
   );
 };
 
-
-
 export function GoldLoader() {
   return (
     <View style={styles.container1}>
@@ -105,17 +114,13 @@ export function GoldLoader() {
       </View>
     </View>
   );
-};
-
+}
 
 export function RateAlertShimmer() {
   return (
     <View style={styles.mainContainer}>
-
-
-
-      <View style={[styles.liveRateShimmer,]}>
-        <ShimmerPlaceholder style={[styles.titleShimmer, { width: '20%' }]} />
+      <View style={[styles.liveRateShimmer]}>
+        <ShimmerPlaceholder style={[styles.titleShimmer, { width: "20%" }]} />
       </View>
       {/* LiveRate Shimmer */}
       <View style={styles.liveRateShimmer}>
@@ -136,9 +141,6 @@ export function RateAlertShimmer() {
   );
 }
 
-
-
-
 export function NotificationShimmerLoader() {
   return (
     <View style={styles.container2}>
@@ -146,12 +148,10 @@ export function NotificationShimmerLoader() {
         {/* Content/Title shimmer - Two lines */}
         <View style={styles.titleContainer}>
           <ShimmerPlaceholder style={styles.titleShimmer2} />
-          {
-            /*
+          {/*
              
           <ShimmerPlaceholder style={[styles.titleShimmer2, { width: '70%' }]} />
-             */
-          }
+             */}
         </View>
 
         {/* Date and Time row */}
@@ -167,13 +167,10 @@ export function NotificationShimmerLoader() {
       </View>
     </View>
   );
-};
-
-
-
+}
 
 export function NewsCardShimmer() {
-  const width = Dimensions.get('window').width;
+  const width = Dimensions.get("window").width;
 
   return (
     <View
@@ -183,46 +180,37 @@ export function NewsCardShimmer() {
       ]}
     >
       {/* Title shimmer */}
-      <ShimmerPlaceholder
-        style={styles.titleShimmer3}
-      />
+      <ShimmerPlaceholder style={styles.titleShimmer3} />
 
       {/* Bottom row shimmer */}
       <View style={styles.bottomRow}>
-        <ShimmerPlaceholder
-          style={styles.dateShimmer}
-        />
-        <ShimmerPlaceholder
-          style={styles.timeShimmer2}
-        />
+        <ShimmerPlaceholder style={styles.dateShimmer} />
+        <ShimmerPlaceholder style={styles.timeShimmer2} />
       </View>
     </View>
   );
-};
-
-
-
+}
 
 const styles = StyleSheet.create({
   container1: {
-    backgroundColor: '#222',
+    backgroundColor: "#222",
     borderRadius: 16,
     padding: 20,
     //margin: 16,
     height: 110,
-    alignItems: 'center',
+    alignItems: "center",
     borderWidth: 0.4,
     borderColor: "#D6D6D6",
     marginTop: 30,
   },
   content: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   avatar: {
     height: 24,
     borderRadius: 7,
-    width: '30%',
+    width: "30%",
   },
   textContainer: {
     flex: 1,
@@ -232,33 +220,34 @@ const styles = StyleSheet.create({
   topLine: {
     height: 14,
     borderRadius: 7,
-    width: '90%',
+    width: "90%",
   },
   verticalLine2: {
-    width: '90%', // Match the width of the top loader
+    width: "90%", // Match the width of the top loader
     height: 1, // Thin line height
-    backgroundColor: '#D6D6D6',
+    backgroundColor: "#D6D6D6",
     opacity: 0.3,
-    alignSelf: 'flex-start', // Align with the left side
+    alignSelf: "flex-start", // Align with the left side
     marginVertical: 4,
-
   },
   bottomLine: {
     height: 14,
     borderRadius: 7,
-    width: '90%',
+    width: "90%",
   },
 
   container: {
-    backgroundColor: '#000',
-    flex: 1,
+    backgroundColor: "#771014",
+    width: 300,
+    // flex: 1,
     marginTop: 40,
   },
   gridContainer: {
+    backgroundColor: "#771014",
     gap: 12,
   },
   gridRow: {
-    backgroundColor: '#222',
+    backgroundColor: "#771014",
     padding: 16,
     borderRadius: 8,
     borderColor: "#D6D6D6",
@@ -266,68 +255,67 @@ const styles = StyleSheet.create({
     height: 58,
   },
   innerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: '100%',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    height: "100%",
   },
   gridItem: {
-    width: '30%',
+    width: "30%",
     height: 14,
     borderRadius: 10,
   },
   verticalLine: {
     width: 1, // Increased width to make it more visible
-    height: '100%',
-    backgroundColor: '#D6D6D6',
+    height: "100%",
+    backgroundColor: "#D6D6D6",
     opacity: 0.3, // Added opacity to make it subtle
   },
 
-
   mainContainer: {
-    backgroundColor: '#000000',
+    backgroundColor: "#000000",
     paddingHorizontal: 10,
     paddingTop: 82,
     flex: 1,
   },
   liveRateShimmer: {
     height: 100, // Adjust based on your LiveRate component height
-    width: '100%',
+    width: "100%",
   },
   liveRateLoader: {
-    height: '80%',
+    height: "80%",
     borderRadius: 12,
   },
   titleShimmer: {
-    width: '40%',
+    width: "40%",
     height: 20,
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 49,
     borderRadius: 8,
   },
   dropDownShimmer: {
-    width: '100%',
+    width: "100%",
     height: 63,
     marginTop: 34,
     borderRadius: 10,
   },
   currentRateShimmer: {
-    width: '100%',
+    width: "100%",
     height: 40,
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 30,
     borderRadius: 10,
   },
   rateTypeContainer: {
-    backgroundColor: '#222', // CARD_BACKGROUND_COLOR
+    backgroundColor: "#222", // CARD_BACKGROUND_COLOR
     borderWidth: 0.4,
-    borderColor: '#D6D6D6', // CARD_BORDER_COLOR
+    borderColor: "#D6D6D6", // CARD_BORDER_COLOR
     marginTop: 31,
     height: 58,
     borderRadius: 9,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingHorizontal: 20,
   },
   currencyShimmer: {
@@ -336,12 +324,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   inputShimmer: {
-    width: '65%',
+    width: "65%",
     height: 16,
     borderRadius: 4,
   },
   buttonShimmer: {
-    width: '100%',
+    width: "100%",
   },
 
   container2: {
@@ -357,12 +345,12 @@ const styles = StyleSheet.create({
   titleShimmer2: {
     height: 35,
     borderRadius: 8,
-    width: '100%',
+    width: "100%",
   },
   rowViewEnd: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
     gap: 12,
   },
   dateShimmer: {
@@ -376,11 +364,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   dividerContainer: {
-    width: '100%',
+    width: "100%",
   },
   divider: {
     height: 1,
-    backgroundColor: '#D6D6D6',
+    backgroundColor: "#D6D6D6",
     opacity: 0.3,
   },
 
@@ -395,29 +383,24 @@ const styles = StyleSheet.create({
   },
   titleShimmer3: {
     height: 45, // Approximately 2 lines of text
-    width: '100%',
+    width: "100%",
     borderRadius: 6,
   },
   bottomRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   dateShimmer2: {
     height: 14,
-    width: '30%',
+    width: "30%",
     borderRadius: 4,
   },
   timeShimmer2: {
     height: 14,
-    width: '20%',
+    width: "20%",
     borderRadius: 4,
   },
-
-
-
-
 });
 
 export default CustomShimmerLoader;
-

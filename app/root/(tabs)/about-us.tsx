@@ -2,10 +2,10 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import LiveRate from "../../../components/home/live_rate_header";
+import LiveRate from "../../../components/home/logo-header";
 import { ScrollView } from "react-native-gesture-handler";
 import * as SecureStore from "expo-secure-store";
-import { ABOUT_US_CONSTANTS } from "../../../constants";
+import { ABOUT_US_CONSTANTS, RED_BG } from "../../../constants";
 import { useNavigation } from "expo-router";
 
 const AboutUs = () => {
@@ -35,18 +35,22 @@ const AboutUs = () => {
   return (
     <SafeAreaView style={styles.safeAreaContainer}>
       <View style={styles.titleContainer}>
+        {/* Back Button */}
         <TouchableOpacity
           onPress={() => {
             navigation.goBack();
           }}
+          style={styles.backButton}
         >
           <Ionicons name="arrow-back-outline" size={24} color="white" />
         </TouchableOpacity>
 
+        {/* Title Container */}
         <View style={styles.titleTextBox}>
           <Text style={styles.titleTextStyles}>{ABOUT_US_CONSTANTS.TITLE}</Text>
         </View>
       </View>
+
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <LiveRate />
 
@@ -60,10 +64,11 @@ const AboutUs = () => {
 const styles = StyleSheet.create({
   safeAreaContainer: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: RED_BG,
+    paddingHorizontal: 25,
   },
   scrollViewContainer: {
-    paddingHorizontal: 20,
+    // paddingHorizontal: 25,
     paddingBottom: 50,
     marginTop: 20,
     alignItems: "center",
@@ -74,7 +79,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
     marginTop: 10,
-    paddingHorizontal: 20,
+    justifyContent: "center", // Centers the title
+  },
+  backButton: {
+    position: "absolute",
+    left: 5, // Ensure the back button stays to the left
   },
   titleTextBox: {
     flex: 1,
@@ -82,14 +91,14 @@ const styles = StyleSheet.create({
   },
   titleTextStyles: {
     fontSize: 16,
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-ExtraBold",
     color: "#FFFFFF",
   },
   aboutContainer: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontFamily: "OpenSans-Regular",
-    marginTop: 37,
+    fontFamily: "Manrope-Regular",
+    marginTop: 80,
   },
 });
 

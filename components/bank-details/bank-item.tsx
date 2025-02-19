@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
+import { DARK_RED_FONT_COLOR } from "@/constants";
 
 const BankItem: React.FC<void> = ({ fieldName, value, isHidden }) => {
   // Component to display a phone number with the middle part hidden
@@ -20,9 +21,9 @@ const BankItem: React.FC<void> = ({ fieldName, value, isHidden }) => {
     return (
       <Text
         style={{
-          color: "#FFFFFF",
-          fontSize: 14,
-          fontFamily: "OpenSans-Regular",
+          fontSize: 13,
+          color: "#C62127",
+          fontFamily: "Manrope-Medium",
         }}
       >
         {hiddenNumber}
@@ -32,7 +33,7 @@ const BankItem: React.FC<void> = ({ fieldName, value, isHidden }) => {
 
   return (
     <View style={styles.viewContainer}>
-      <Text style={styles.textTitle}>{fieldName} :</Text>
+      <Text style={styles.textTitle}>{fieldName} </Text>
       {isHidden ? (
         <HiddenAccountNumber phoneNumber={value} />
       ) : (
@@ -46,18 +47,17 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     flexDirection: "row",
-    paddingBottom: 35,
   },
   textTitle: {
-    color: "#FFFFFF",
     fontSize: 16,
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Manrope-Bold",
     width: "40%",
+    color: "#C62127",
   },
   textValue: {
-    color: "#FFFFFF",
     fontSize: 16,
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Manrope-Medium",
+    color: "#C62127",
   },
 });
 export default BankItem;

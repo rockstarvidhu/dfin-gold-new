@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   textStyle: {
     color: "white",
     marginLeft: 15,
-    fontFamily: "Nunito-SemiBold",
+    fontFamily: "Manrope-SemiBold",
     fontSize: 15,
   },
 });

@@ -12,7 +12,6 @@ import {
   PRIMARY_BACKGROUND_COLOR,
   PRIMARY_BACKGROUND_IMAGE,
 } from "../../../../constants";
-import LiveRate from "../../../../components/home/live_rate_header";
 import GoldOzPricing from "../../../../components/home/gold_oz_pricing";
 import PriceChart from "../../../../components/home/price_chart";
 import BottomBanner from "../../../../components/home/bottom_banner";
@@ -23,18 +22,21 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { useSSE } from "../../../../context/sse-context";
 import { toastConfig } from "../../../../config/toast-config";
-import HeaderLoader, {
-  RateAlertShimmer,
-} from "@/components/home/header-loader";
 import { GoldLoader } from "@/components/home/custom-home-loader";
 import { GradientWrapper } from "@/components/layout/gradient-wrapper";
 import PriceCard from "@/components/price-card";
+import LogoHeader from "@/components/home/logo-header";
+import PullToRefreshWrapper from "@/components/layout/pull-to-refresh-wrapper";
 
 /**
  * Interface for metal rates
  */
 export interface MetalRates {
   gramPrice: {
+    ask: number;
+    bid: number;
+  };
+  gramNineOneSix: {
     ask: number;
     bid: number;
   };
@@ -51,6 +53,10 @@ export interface MetalRates {
     bid: number;
   };
   ttbPrice: {
+    ask: number;
+    bid: number;
+  };
+  silverOuncePriceUsd: {
     ask: number;
     bid: number;
   };
@@ -89,7 +95,7 @@ const Home = () => {
 
   return (
     <GradientWrapper>
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <StatusBar barStyle={"light-content"} backgroundColor="transparent" />
 
         <ScrollView
@@ -97,39 +103,48 @@ const Home = () => {
           contentContainerStyle={styles.scrollViewContent}
           showsVerticalScrollIndicator={true}
         >
-          <LiveRate />
+          <View
+            style={{
+              marginBottom: 55,
+            }}
+          >
+            <LogoHeader showDates={true} />
+          </View>
           <View
             style={{
               flex: 1,
-              paddingHorizontal: 8,
+              // paddingHorizontal: 8,
             }}
           >
-            <PriceCard />
+            {/* //TODO - fix type errors */}
+            <PriceCard {...liveRates} />
           </View>
           {/* <GoldOzPricing rates={liveRates as MetalRates} /> */}
           <PriceChart rates={liveRates as MetalRates} />
           {/* Add some extra content to ensure scrollability */}
         </ScrollView>
 
-        {/* <BottomBanner /> */}
+        <BottomBanner />
 
         <Toast config={toastConfig} />
-      </SafeAreaView>
+      </View>
     </GradientWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    padding: 0,
     flex: 1,
-    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
-    paddingTop: 30,
   },
   scrollView: {
+    padding: 0,
+    margin: 0,
     flex: 1,
   },
   scrollViewContent: {
-    paddingHorizontal: 10,
+    paddingTop: 110,
+    paddingHorizontal: 25,
     paddingBottom: 320, // Adjust this value based on your BottomBanner height
   },
   bottomBannerContainer: {
@@ -159,15 +174,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "lightblue", // Adjust the background color as needed
   },
-  //container: {
-  //  flex: 1,
-  //  flexDirection: "column",
-  //  backgroundColor: PRIMARY_BACKGROUND_COLOR,
-  //  // justifyContent: "center",
-  //  // alignItems: "center",
-  //  paddingHorizontal: 10,
-  //  paddingTop: 30,
-  //},
+
   container2: {
     overflow: "hidden",
   },

@@ -13,10 +13,11 @@ import NotificationItem from "../../../components/notifications/notification-ite
 import * as SecureStore from "expo-secure-store";
 import { Api } from "../../../api/api";
 import { API_URL } from "../../../config";
-import { NOTIFICATION_CONSTANTS } from "../../../constants";
+import { NOTIFICATION_CONSTANTS, RED_BG } from "../../../constants";
 import { Entypo } from "@expo/vector-icons";
 import { useNavigation } from "expo-router";
 import { NotificationShimmerLoader } from "@/components/home/custom-home-loader";
+import { NotificationLoader } from "@/components/home/custom-loader";
 
 const Notifications = () => {
   const { height } = useWindowDimensions();
@@ -29,7 +30,7 @@ const Notifications = () => {
 
   // State variables
   const [userID, setUserID] = useState<string | null>(null);
-  const [notificationData, setNotificationData] = useState([]);
+  const [notificationData, setNotificationData] = useState<any[]>([]);
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -51,6 +52,8 @@ const Notifications = () => {
     setIsLoading(true);
     const deviceId = await SecureStore.getItemAsync("device-id");
     let currUserID = await SecureStore.getItemAsync("user-id");
+    if (!currUserID) return;
+
     const payload = {
       userId: currUserID,
       page: page + 1,
@@ -104,9 +107,12 @@ const Notifications = () => {
   return (
     <SafeAreaView style={styles.safeAreaView}>
       <View style={styles.viewRow}>
+        {/* Back Button */}
         <TouchableOpacity onPress={() => navigaion.goBack()}>
           <Ionicons name="arrow-back-outline" size={24} color="white" />
         </TouchableOpacity>
+
+        {/* Title Container */}
         <View style={styles.viewCenter}>
           <Text style={styles.textTitle}>
             {NOTIFICATION_CONSTANTS.NOTIFICATION_TITLE}
@@ -118,27 +124,26 @@ const Notifications = () => {
         scrollEventThrottle={16}
         contentContainerStyle={styles.scrollView}
       >
-        {isLoading && !notificationData.length ?
-          (
-            <View style={{ flex: 1, width: '100%', height: '100%' }}>
-              {Array(10).fill(0).map((_, index) => (
-                <NotificationShimmerLoader key={index} />
-              ))}))
-            </View>
-          )
-          :
-          notificationData && notificationData.length > 0 ? (
-            notificationData.map((notificationItem, index) => (
-              <NotificationItem key={index} notificationItem={notificationItem} />
-            ))
-          ) : (
-            <View style={[styles.viewDetailsEmpty, { marginTop: height * 0.3 }]}>
-              <Entypo name="notifications-off" size={48} color="#FFFFFF" />
-              <Text style={styles.textNoDetails}>
-                {NOTIFICATION_CONSTANTS.EMPTY_NOTIFICATION_TITLE}
-              </Text>
-            </View>
-          )}
+        {isLoading && !notificationData.length ? (
+          <View style={{ flex: 1, width: "100%", height: "100%" }}>
+            {Array(10)
+              .fill(0)
+              .map((_, index) => (
+                <NotificationLoader key={index} />
+              ))}
+          </View>
+        ) : notificationData && notificationData.length > 0 ? (
+          notificationData.map((notificationItem, index) => (
+            <NotificationItem key={index} notificationItem={notificationItem} />
+          ))
+        ) : (
+          <View style={[styles.viewDetailsEmpty, { marginTop: height * 0.3 }]}>
+            <Entypo name="notifications-off" size={48} color="#FFFFFF" />
+            <Text style={styles.textNoDetails}>
+              {NOTIFICATION_CONSTANTS.EMPTY_NOTIFICATION_TITLE}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -147,11 +152,10 @@ const Notifications = () => {
 const styles = StyleSheet.create({
   safeAreaView: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: RED_BG,
   },
   scrollView: {
-    // flex: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: 25,
     alignItems: "center",
     paddingTop: 20,
     paddingBottom: 50,
@@ -162,14 +166,17 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 10,
     paddingHorizontal: 20,
+    position: "relative",
   },
   viewCenter: {
-    flex: 1,
+    position: "absolute",
+    left: 0,
+    right: 0,
     alignItems: "center",
   },
   textTitle: {
     fontSize: 16,
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-ExtraBold",
     color: "#FFFFFF",
   },
   textNoDetails: {

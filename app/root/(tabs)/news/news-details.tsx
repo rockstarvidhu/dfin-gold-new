@@ -2,13 +2,13 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import LiveRate from "../../../../components/home/live_rate_header";
+import LiveRate from "../../../../components/home/logo-header";
 import { ScrollView } from "react-native-gesture-handler";
 import { useNavigation, router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
-import { NEWS_CONSTANTS } from "../../../../constants";
+import { NEWS_CONSTANTS, RED_BG } from "../../../../constants";
 
-interface NewsDetailProps { }
+interface NewsDetailProps {}
 
 const NewsDetail: React.FC<NewsDetailProps> = () => {
   // Use local search parameters
@@ -98,18 +98,18 @@ const NewsDetail: React.FC<NewsDetailProps> = () => {
 const styles = StyleSheet.create({
   safeAreaContainer: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: RED_BG,
   },
   scrollViewContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 25,
     paddingBottom: 50,
-    marginTop: 20,
+    marginTop: 50,
   },
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10,
-    marginTop: 10,
+    marginTop: 30,
     paddingHorizontal: 20,
   },
   newsTitleContainer: {
@@ -118,26 +118,26 @@ const styles = StyleSheet.create({
   },
   titleStyle: {
     fontSize: 16,
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-ExtraBold",
     color: "#FFFFFF",
   },
   titleText: {
     color: "#FFFFFF",
-    fontSize: 18,
-    fontFamily: "OpenSans-Bold",
+    fontSize: 16,
+    fontFamily: "Manrope-Medium",
     textAlign: "left",
   },
   contentText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Manrope-Regular",
     marginTop: 37,
     textAlign: "left",
   },
   dateText: {
-    color: "#FFFFFF",
-    fontSize: 13,
-    fontFamily: "Nunito-Light",
+    color: "#ccFFFFFF",
+    fontSize: 11,
+    fontFamily: "Manrope-Regular",
     alignSelf: "flex-start",
     // marginLeft: 10,
     marginTop: 5,

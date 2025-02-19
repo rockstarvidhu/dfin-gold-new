@@ -9,72 +9,70 @@ import {
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import LiveRate from "../../../../../components/home/live_rate_header";
+import LiveRate from "../../../../../components/home/logo-header";
 import { ScrollView } from "react-native-gesture-handler";
 import ContactItem from "../../../../../components/contact-us/contact-item";
 import { BlurView } from "expo-blur";
 import { WebView } from "react-native-webview";
 import * as SecureStore from "expo-secure-store";
-import { CONTACT_US_CONSTANTS } from "../../../../../constants";
+import {
+  CONTACT_US_CONSTANTS,
+  DARK_RED_FONT_COLOR,
+  PRICE_CHART_COLOR,
+} from "../../../../../constants";
+import { GradientWrapper } from "@/components/layout/gradient-wrapper";
+
+interface UserDetail {
+  name: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  showPhone: boolean;
+  showWhatsapp: boolean;
+  showEmail: boolean;
+  address?: {
+    line1: string;
+    line2: string;
+    state: string;
+    pin: string;
+    mapLink: string;
+  };
+}
 
 const ContactUs = () => {
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const { height, width } = useWindowDimensions();
 
-  // Function to handle location click
   const handleLocationClick = () => {
-    // Toggle the state of locationModalOpen
     setLocationModalOpen(!locationModalOpen);
   };
 
-  // State for user detail
-  const [userDetail, setUserDetail] = useState();
+  const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
 
-  // Asynchronous function to get user detail
   const getUserDetail = async () => {
-    // Get user data from secure storage
     const userDetailsString = await SecureStore.getItemAsync("user-data");
-
-    // Parse the user data string as JSON
-    const userData = JSON.parse(userDetailsString);
-    // Set the user detail state
-    setUserDetail(userData);
+    if (userDetailsString) {
+      const userData = JSON.parse(userDetailsString);
+      setUserDetail(userData);
+    }
   };
 
-  // Function to extract source from iframe string
-  function extractSrcFromIframe(iframeString) {
-    if (typeof iframeString !== "string" || iframeString.trim() === "") {
-      // Return null or handle the case where the input is not a valid string
-      return null;
+  function extractSrcFromIframe(iframeString: string): string {
+    if (!iframeString || iframeString.trim() === "") {
+      return "";
     }
-    // Regular expression to match the source attribute in the iframe string
     const srcRegex = /src=["'](.*?)["']/;
-    // Match the iframe string against the regular expression
     const match = iframeString.match(srcRegex);
 
-    // If a match is found and the source is not null, return the source
-    if (match && match[1]) {
-      return match[1];
-    } else {
-      // If no match is found or the source is null, return null
-      return null;
-    }
+    return match && match[1] ? match[1] : "";
   }
 
-  // Use effect hook to get user detail when the component mounts
   useEffect(() => {
     getUserDetail();
   }, []);
 
   return (
-    <SafeAreaView style={styles.safeAreaContainer}>
-      {/* <BlurView
-        tint="dark"
-        intensity={100}
-        style={{
-          flex: 1,
-        }}
-      > */}
+    <GradientWrapper>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <LiveRate />
         <View style={styles.titleContainer}>
@@ -87,7 +85,6 @@ const ContactUs = () => {
             </Text>
           </View>
         </View>
-        {/* Contact us items */}
         <View style={styles.contactUsContainer}>
           <ContactItem
             title={CONTACT_US_CONSTANTS.CALL_US_TITLE}
@@ -122,9 +119,7 @@ const ContactUs = () => {
           />
         </View>
       </ScrollView>
-      {/* </BlurView> */}
 
-      {/* Location modal */}
       <Modal
         animationType="fade"
         transparent={true}
@@ -144,49 +139,71 @@ const ContactUs = () => {
                 {userDetail?.address?.state} {userDetail?.address?.pin}
               </Text>
             </View>
-            <WebView
-              scalesPageToFit={true}
-              bounces={false}
-              javaScriptEnabled
-              style={[styles.webViewStyle, { width: width * 0.9 }]}
-              source={{
-                html: `
+            <View style={styles.webParent}>
+              <WebView
+                scalesPageToFit={true}
+                bounces={false}
+                javaScriptEnabled
+                style={[styles.webViewStyle, { width: width * 0.85 - 15 }]}
+                source={{
+                  html: `
                 <!DOCTYPE html>
                 <html style="height: 100%;">
-                  <head></head>
-                  <body style="height:auto; width:100%; margin: 0;">
-                    <div id="baseDiv" style="height:auto; width:100%"><iframe src=${extractSrcFromIframe(
-                      userDetail?.address?.mapLink
-                    )} width="100%" height="400px"  style="border: 0; border-radius: 10px;" allowfullscreen="true" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+                  <head>
+                    <style>
+                      #baseDiv {
+                        height: auto;
+                        width: 100%;
+                        border-radius: 13px;
+                        overflow: hidden;
+                      }
+                      iframe {
+                        border: 0;
+                        border-radius: 13px;
+                        overflow: hidden;
+                      }
+                    </style>
+                  </head>
+                  <body style="height:auto; width:100%; margin: 0; border-radius: 13px; overflow: hidden;">
+                    <div id="baseDiv">
+                      <iframe 
+                        src="${extractSrcFromIframe(
+                          userDetail?.address?.mapLink || ""
+                        )}"
+                        width="100%" 
+                        height="400px" 
+                        allowfullscreen="true" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                      </iframe>
+                    </div>
                   </body>
                 </html>
             `,
-              }}
-              automaticallyAdjustContentInsets={false}
-            />
+                }}
+                automaticallyAdjustContentInsets={false}
+              />
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
-    </SafeAreaView>
+    </GradientWrapper>
   );
 };
+
 const styles = StyleSheet.create({
-  safeAreaContainer: {
-    flex: 1,
-    paddingTop: 82,
-    backgroundColor: "#000000",
-  },
   scrollViewContainer: {
     flex: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: 26,
     alignItems: "center",
     paddingBottom: 50,
+    paddingTop: 140,
   },
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 30,
-    marginTop: 49,
+    marginTop: 90,
   },
   supportTextContainer: {
     flex: 1,
@@ -194,12 +211,12 @@ const styles = StyleSheet.create({
   },
   customerSprtText: {
     fontSize: 17,
-    fontFamily: "OpenSans-ExtraBold",
+    fontFamily: "Manrope-ExtraBold",
     color: "#FFFFFF",
   },
   twentyFourText: {
     fontSize: 15,
-    fontFamily: "OpenSans-Regular",
+    fontFamily: "Manrope-Regular",
     color: "#FFFFFF",
     marginTop: 3,
   },
@@ -208,6 +225,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  webParent: {
+    // flex: 1,
+    borderRadius: 13,
+    overflow: "hidden",
+    backgroundColor: PRICE_CHART_COLOR,
+    height: 240,
   },
   contactUsSecondContainer: {
     width: "100%",
@@ -221,14 +245,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 22,
-    // ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0, 0, 0, 0.7)", // Semi-transparent background
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
   },
   modalView: {
-    margin: 20,
-    backgroundColor: "#272727",
+    // margin: 20,
+    backgroundColor: PRICE_CHART_COLOR,
     width: "85%",
-    height: "38%",
+    height: "45%",
+    justifyContent: "space-between",
     borderRadius: 20,
     alignItems: "center",
     shadowColor: "#000",
@@ -236,36 +260,39 @@ const styles = StyleSheet.create({
       width: 0,
       height: 2,
     },
-
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 7,
     overflow: "hidden",
+    paddingHorizontal: 8,
+    paddingBottom: 10,
   },
   addressContainer: {
     width: "100%",
     height: "54%",
-    backgroundColor: "#000000",
+    backgroundColor: PRICE_CHART_COLOR,
     alignItems: "center",
     paddingTop: 40,
   },
   companyNameText: {
-    fontSize: 12,
-    fontFamily: "OpenSans-ExtraBold",
-    color: "#FFFFFF",
+    fontSize: 16,
+    fontFamily: "Manrope-ExtraBold",
+    color: DARK_RED_FONT_COLOR,
   },
   addressText: {
     fontSize: 12,
-    fontFamily: "OpenSans-SemiBold",
-    color: "#FFFFFF",
+    fontFamily: "Manrope-Regular",
+    color: DARK_RED_FONT_COLOR,
     textAlign: "center",
     width: "60%",
     marginTop: 30,
   },
   webViewStyle: {
-    height: 200,
-    paddingTop: 40,
-    alignSelf: "flex-end",
+    height: 300,
+    backgroundColor: PRICE_CHART_COLOR,
+    borderRadius: 13,
+    overflow: "hidden",
   },
 });
+
 export default ContactUs;

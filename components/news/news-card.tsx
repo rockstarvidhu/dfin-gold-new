@@ -8,7 +8,12 @@ import {
 import React from "react";
 import { Link, router } from "expo-router";
 import { useNavigation } from "expo-router";
-import { CARD_BACKGROUND_COLOR, CARD_BORDER_COLOR } from "@/constants";
+import {
+  CARD_BACKGROUND_COLOR,
+  CARD_BORDER_COLOR,
+  DARK_RED_FONT_COLOR,
+  LIGHT_RED_FONT_COLOR,
+} from "@/constants";
 
 interface NewsItem {
   title: string;
@@ -78,10 +83,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ newsItem }) => {
 
   return (
     <TouchableOpacity
-      style={[
-        styles.touchableOpacity,
-        { width: width * 0.9, marginBottom: 15 },
-      ]}
+      style={[styles.touchableOpacity, { width: "100%", marginBottom: 15 }]}
       onPress={handlePress}
     >
       <Text style={styles.titleText}>{newsItem?.title}</Text>
@@ -103,17 +105,16 @@ const styles = StyleSheet.create({
   },
   touchableOpacity: {
     height: 133,
-    backgroundColor: CARD_BACKGROUND_COLOR,
+    backgroundColor: "#FFF6F6",
     borderRadius: 9,
-    borderWidth: 0.4,
-    borderColor: CARD_BORDER_COLOR,
+    borderWidth: 0,
     padding: 20,
     justifyContent: "space-between",
   },
   titleText: {
     fontSize: 17,
-    fontFamily: "OpenSans-Bold",
-    color: "#FFFFFF",
+    fontFamily: "Manrope-Medium",
+    color: LIGHT_RED_FONT_COLOR,
   },
   rowView: {
     flexDirection: "row",
@@ -121,8 +122,8 @@ const styles = StyleSheet.create({
   },
   regularText: {
     fontSize: 12,
-    fontFamily: "OpenSans-Regular",
-    color: "#FFFFFF",
+    fontFamily: "Manrope-Regular",
+    color: LIGHT_RED_FONT_COLOR,
   },
 });
 export default NewsCard;

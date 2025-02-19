@@ -1,12 +1,99 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ImageBackground } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
+  PRICE_DOWN_COLOR,
+  PRICE_UP_COLOR,
   PRIMARY_FONT_COLOR,
   RED_FONT_COLOR,
   YELLOW_FONT_COLOR,
 } from "@/constants";
-const PriceCard = () => {
+import { MetalRates } from "@/app/root/(tabs)/home/home-index";
+import ShimmerPlaceholder from "react-native-shimmer-placeholder";
+import { CustomRectangleLoader } from "../home/custom-loader";
+const PriceCard: React.FC<MetalRates | null> = (rates) => {
+  let ouncePriceUSD = rates?.ouncePriceUsd;
+
+  const [previousRates, setPreviousRates] = useState<MetalRates | undefined>(
+    undefined
+  );
+  const [bidPriceIncreased, setBidPriceIncreased] = useState(false);
+  const [bidPriceDecreased, setBidPriceDecreased] = useState(false);
+
+  const [silverBidPriceIncreased, setSilverBidPriceIncreased] = useState(false);
+  const [silverBidPriceDecreased, setSilverBidPriceDecreased] = useState(false);
+
+  const [silverAskPriceIncreased, setSilverAskPriceIncreased] = useState(false);
+  const [silverAskPriceDecreased, setSilverAskPriceDecreased] = useState(false);
+
+  const [askPriceIncreased, setAskPriceIncreased] = useState(false);
+  const [askPriceDecreased, setAskPriceDecreased] = useState(false);
+
+  useEffect(() => {
+    // Check if there are previous rates to compare
+    if (
+      rates &&
+      previousRates?.hasOwnProperty("ouncePriceUsd") &&
+      previousRates?.hasOwnProperty("silverOuncePriceUsd")
+    ) {
+      try {
+        // Compare the current rates with the previous rates
+        const hasBidPriceIncreased =
+          rates?.ouncePriceUsd?.bid > previousRates?.ouncePriceUsd.bid;
+        const hasBidPriceDecreased =
+          rates?.ouncePriceUsd?.bid < previousRates?.ouncePriceUsd?.bid;
+        const hasAskPriceIncreased =
+          rates.ouncePriceUsd.ask > previousRates?.ouncePriceUsd.ask;
+        const hasAskPriceDecreased =
+          rates.ouncePriceUsd.ask < previousRates?.ouncePriceUsd.ask;
+
+        // Update state based on changes
+        setBidPriceIncreased(hasBidPriceIncreased);
+        setBidPriceDecreased(hasBidPriceDecreased);
+        setAskPriceIncreased(hasAskPriceIncreased);
+        setAskPriceDecreased(hasAskPriceDecreased);
+
+        const hasSilverBidPriceIncreased =
+          rates.silverOuncePriceUsd.bid >
+          previousRates?.silverOuncePriceUsd.bid;
+        const hasSilverBidPriceDecreased =
+          rates.silverOuncePriceUsd.bid <
+          previousRates?.silverOuncePriceUsd.bid;
+        const hasSilverAskPriceIncreased =
+          rates.silverOuncePriceUsd.ask >
+          previousRates?.silverOuncePriceUsd.ask;
+        const hasSilverAskPriceDecreased =
+          rates.silverOuncePriceUsd.ask <
+          previousRates?.silverOuncePriceUsd.ask;
+
+        // Update state based on changes
+        setSilverBidPriceIncreased(hasSilverBidPriceIncreased);
+        setSilverBidPriceDecreased(hasSilverBidPriceDecreased);
+        setSilverAskPriceIncreased(hasSilverAskPriceIncreased);
+        setSilverAskPriceDecreased(hasSilverAskPriceDecreased);
+
+        // Set the current rates as previousRates for the next comparison
+        setPreviousRates(rates);
+
+        const resetTimeout = setTimeout(() => {
+          setBidPriceIncreased(false);
+          setBidPriceDecreased(false);
+          setAskPriceIncreased(false);
+          setAskPriceDecreased(false);
+        }, 2500);
+
+        // Clear the timeout when the component is unmounted or when rates change
+        return () => clearTimeout(resetTimeout);
+      } catch (e) {
+        console.log(e, "errro");
+      }
+    } else {
+      if (rates) {
+        setPreviousRates(rates);
+      }
+    }
+  }, [rates]);
+
   return (
     <View>
       {/* Gold Card */}
@@ -25,37 +112,108 @@ const PriceCard = () => {
           <View style={styles.overlay}>
             {/* Gold OZ Title */}
             <View style={styles.absoluteGoldOZTitle}>
-              <Text
-                style={[
-                  styles.headerText,
-                  {
-                    color: RED_FONT_COLOR,
-                    fontFamily: "Manrope-Bold",
-                    fontSize: 16,
-                  },
-                ]}
-              >
-                GOLD OZ
-              </Text>
+              {rates?.ouncePriceUsd?.bid ? (
+                <Text
+                  style={[
+                    styles.headerText,
+                    {
+                      color: RED_FONT_COLOR,
+                      fontFamily: "Manrope-Bold",
+                      fontSize: 16,
+                    },
+                  ]}
+                >
+                  GOLD OZ
+                </Text>
+              ) : (
+                <CustomRectangleLoader
+                  style={{ width: 83, height: 25, borderRadius: 8 }}
+                  colors={["#A96100", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                />
+              )}
             </View>
 
             <View style={styles.priceContainer}>
               <View style={styles.verticalLine} />
               <View style={styles.priceColumn}>
-                <Text style={[styles.label, styles.yellowText]}>BID</Text>
-                <Text
-                  style={[styles.price, styles.yellowText, { fontSize: 20 }]}
+                {rates?.ouncePriceUsd?.bid ? (
+                  <Text style={[styles.label, styles.yellowText]}>BID</Text>
+                ) : (
+                  <CustomRectangleLoader
+                    style={{
+                      width: 108,
+                      height: 20,
+                      borderRadius: 8,
+                    }}
+                    colors={["#4C0000", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                  />
+                )}
+                <View
+                  style={[
+                    styles.priceBg,
+                    bidPriceIncreased && styles.priceUpBg,
+                    bidPriceDecreased && styles.priceDownBg,
+                  ]}
                 >
-                  2867.535
-                </Text>
+                  {rates ? (
+                    <Text
+                      style={[
+                        styles.price,
+                        styles.yellowText,
+                        { fontSize: 20, lineHeight: 25 },
+                        bidPriceIncreased && styles.priceFont,
+                        bidPriceDecreased && styles.priceFont,
+                      ]}
+                    >
+                      {rates?.ouncePriceUsd?.bid}
+                    </Text>
+                  ) : (
+                    <CustomRectangleLoader
+                      style={{ width: 108, height: 28, borderRadius: 8 }}
+                      colors={["#4C0000", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                    />
+                  )}
+                </View>
               </View>
               <View style={styles.priceColumn}>
-                <Text style={[styles.label, styles.yellowText]}>ASK</Text>
-                <Text
-                  style={[styles.price, styles.yellowText, { fontSize: 20 }]}
+                {rates?.ouncePriceUsd?.bid ? (
+                  <Text style={[styles.label, styles.yellowText]}>ASK</Text>
+                ) : (
+                  <CustomRectangleLoader
+                    style={{
+                      width: 108,
+                      height: 20,
+                      borderRadius: 8,
+                    }}
+                    colors={["#751B00", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                  />
+                )}
+                <View
+                  style={[
+                    styles.priceBg,
+                    askPriceIncreased && styles.priceUpBg,
+                    askPriceDecreased && styles.priceDownBg,
+                  ]}
                 >
-                  2867.918
-                </Text>
+                  {rates ? (
+                    <Text
+                      style={[
+                        styles.price,
+                        styles.yellowText,
+                        { fontSize: 20, lineHeight: 25 },
+                        askPriceDecreased && styles.priceFont,
+                        askPriceIncreased && styles.priceFont,
+                      ]}
+                    >
+                      {rates?.ouncePriceUsd?.ask}
+                    </Text>
+                  ) : (
+                    <CustomRectangleLoader
+                      style={{ width: 108, height: 28, borderRadius: 8 }}
+                      colors={["#751B00", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                    />
+                  )}
+                </View>
               </View>
             </View>
           </View>
@@ -76,7 +234,15 @@ const PriceCard = () => {
         >
           <View style={styles.overlay}>
             <View style={styles.absoluteOZTitle}>
-              <Text style={[styles.headerText]}>SILVER OZ</Text>
+              {rates?.silverOuncePriceUsd?.bid ? (
+                <Text style={[styles.headerText]}>SILVER OZ</Text>
+              ) : (
+                <CustomRectangleLoader
+                  style={{ width: 51, height: 15, borderRadius: 8 }}
+                  colors={["#4C0000", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                />
+              )}
+              {/* <Text style={[styles.headerText]}>SILVER OZ</Text> */}
             </View>
             <View
               style={[
@@ -90,12 +256,66 @@ const PriceCard = () => {
             ></View>
             <View style={styles.priceContainer}>
               <View style={styles.priceColumn}>
-                <Text style={[styles.label, styles.silverText]}>BID</Text>
-                <Text style={[styles.price]}>2867.535</Text>
+                {rates?.silverOuncePriceUsd?.bid ? (
+                  <Text style={[styles.label, styles.silverText]}>BID</Text>
+                ) : (
+                  <CustomRectangleLoader
+                    style={{
+                      width: 108,
+                      height: 20,
+                      borderRadius: 8,
+                      marginBottom: 2,
+                    }}
+                    colors={["#949494", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                  />
+                )}
+                {rates ? (
+                  <Text
+                    style={[
+                      styles.price,
+                      silverBidPriceIncreased && { color: PRICE_UP_COLOR },
+                      silverBidPriceDecreased && { color: PRICE_DOWN_COLOR },
+                    ]}
+                  >
+                    {rates?.silverOuncePriceUsd?.bid}
+                  </Text>
+                ) : (
+                  <CustomRectangleLoader
+                    style={{ width: 108, height: 28, borderRadius: 8 }}
+                    colors={["#949494", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                  />
+                )}
               </View>
               <View style={styles.priceColumn}>
-                <Text style={[styles.label, styles.silverText]}>ASK</Text>
-                <Text style={[styles.price]}>2867.918</Text>
+                {rates?.silverOuncePriceUsd?.ask ? (
+                  <Text style={[styles.label, styles.silverText]}>ASK</Text>
+                ) : (
+                  <CustomRectangleLoader
+                    style={{
+                      width: 108,
+                      height: 20,
+                      borderRadius: 8,
+                      marginBottom: 2,
+                    }}
+                    colors={["#949494", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                  />
+                )}
+                {rates ? (
+                  <Text
+                    style={[
+                      styles.price,
+                      silverBidPriceIncreased && { color: PRICE_UP_COLOR },
+                      silverBidPriceDecreased && { color: PRICE_DOWN_COLOR },
+                    ]}
+                  >
+                    {rates?.silverOuncePriceUsd?.ask}
+                  </Text>
+                ) : (
+                  <CustomRectangleLoader
+                    style={{ width: 108, height: 28, borderRadius: 8 }}
+                    colors={["#949494", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
+                  />
+                )}
               </View>
             </View>
           </View>
@@ -112,6 +332,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#8B0000",
     height: 110,
     // justifyContent: "center",
+    overflow: "visible",
     // alignItems: "center",
   },
   goldCard: {
@@ -123,6 +344,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -14,
     backgroundColor: "#920000",
+    width: 76,
     height: 34,
     // padding: 10,
     paddingHorizontal: 10,
@@ -135,7 +357,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -20,
     backgroundColor: "#FFA62E",
-    height: 45,
+    width: 106,
+    height: 42,
     // padding: 10,
     paddingHorizontal: 15,
     paddingVertical: 9,
@@ -195,9 +418,9 @@ const styles = StyleSheet.create({
   },
   verticalLine: {
     position: "absolute",
-    top: 4, // Adjust based on your layout
+    top: -7, // Adjust based on your layout
     left: "50%", // Center it horizontally
-    width: StyleSheet.hairlineWidth, // Thin vertical line
+    width: StyleSheet.hairlineWidth * 5, // Thin vertical line
     height: 70, // Adjust height based on spacing
     backgroundColor: "#C32323", // Change color as needed
     transform: [{ translateX: -1 }], // Adjust alignment precisely
@@ -214,6 +437,20 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    overflow: "visible",
+  },
+  priceUpBg: {
+    backgroundColor: PRICE_UP_COLOR,
+  },
+  priceDownBg: {
+    backgroundColor: PRICE_DOWN_COLOR,
+  },
+  priceBg: {
+    paddingVertical: 2,
+    paddingHorizontal: 9,
+  },
+  priceFont: {
+    color: "#FFFFFF",
   },
 });
 
