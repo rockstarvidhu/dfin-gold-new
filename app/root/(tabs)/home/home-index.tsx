@@ -27,6 +27,7 @@ import { GradientWrapper } from "@/components/layout/gradient-wrapper";
 import PriceCard from "@/components/price-card";
 import LogoHeader from "@/components/home/logo-header";
 import PullToRefreshWrapper from "@/components/layout/pull-to-refresh-wrapper";
+import { RefreshControl } from "react-native-gesture-handler";
 
 /**
  * Interface for metal rates
@@ -70,6 +71,7 @@ const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [userID, setUserID] = useState<string | undefined>(undefined);
   const { liveRates } = useSSE();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   async function getUserID() {
     try {
@@ -85,6 +87,15 @@ const Home = () => {
       console.error("Error fetching data:", error);
     }
   }
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+      setIsLoading(false);
+    }, 2000);
+  };
 
   useEffect(() => {
     getUserID();
@@ -102,6 +113,9 @@ const Home = () => {
           style={styles.scrollView}
           contentContainerStyle={styles.scrollViewContent}
           showsVerticalScrollIndicator={true}
+          refreshControl={
+            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+          }
         >
           <View
             style={{
@@ -117,10 +131,10 @@ const Home = () => {
             }}
           >
             {/* //TODO - fix type errors */}
-            <PriceCard {...liveRates} />
+            <PriceCard loading={isLoading} rates={liveRates as MetalRates} />
           </View>
           {/* <GoldOzPricing rates={liveRates as MetalRates} /> */}
-          <PriceChart rates={liveRates as MetalRates} />
+          <PriceChart rates={liveRates as MetalRates} loading={isLoading} />
           {/* Add some extra content to ensure scrollability */}
         </ScrollView>
 
@@ -172,7 +186,7 @@ const styles = StyleSheet.create({
     flex: 1, // This ensures that the View takes up the full screen
     justifyContent: "center", // You can adjust alignment as needed
     alignItems: "center",
-    backgroundColor: "lightblue", // Adjust the background color as needed
+    // backgroundColor: "lightblue", // Adjust the background color as needed
   },
 
   container2: {

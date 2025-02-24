@@ -11,9 +11,14 @@ import {
 import { MetalRates } from "@/app/root/(tabs)/home/home-index";
 import ShimmerPlaceholder from "react-native-shimmer-placeholder";
 import { CustomRectangleLoader } from "../home/custom-loader";
-const PriceCard: React.FC<MetalRates | null> = (rates) => {
-  let ouncePriceUSD = rates?.ouncePriceUsd;
 
+interface PriceCardProps {
+  rates: MetalRates | null;
+  loading: boolean;
+}
+
+const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
+  let ouncePriceUSD = rates?.ouncePriceUsd;
   const [previousRates, setPreviousRates] = useState<MetalRates | undefined>(
     undefined
   );
@@ -112,7 +117,7 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
           <View style={styles.overlay}>
             {/* Gold OZ Title */}
             <View style={styles.absoluteGoldOZTitle}>
-              {rates?.ouncePriceUsd?.bid ? (
+              {!loading && rates?.ouncePriceUsd?.bid ? (
                 <Text
                   style={[
                     styles.headerText,
@@ -136,7 +141,7 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
             <View style={styles.priceContainer}>
               <View style={styles.verticalLine} />
               <View style={styles.priceColumn}>
-                {rates?.ouncePriceUsd?.bid ? (
+                {!loading && rates?.ouncePriceUsd?.bid ? (
                   <Text style={[styles.label, styles.yellowText]}>BID</Text>
                 ) : (
                   <CustomRectangleLoader
@@ -151,11 +156,11 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
                 <View
                   style={[
                     styles.priceBg,
-                    bidPriceIncreased && styles.priceUpBg,
-                    bidPriceDecreased && styles.priceDownBg,
+                    !loading && bidPriceIncreased && styles.priceUpBg,
+                    !loading && bidPriceDecreased && styles.priceDownBg,
                   ]}
                 >
-                  {rates ? (
+                  {!loading && rates ? (
                     <Text
                       style={[
                         styles.price,
@@ -176,7 +181,7 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
                 </View>
               </View>
               <View style={styles.priceColumn}>
-                {rates?.ouncePriceUsd?.bid ? (
+                {!loading && rates?.ouncePriceUsd?.bid ? (
                   <Text style={[styles.label, styles.yellowText]}>ASK</Text>
                 ) : (
                   <CustomRectangleLoader
@@ -191,11 +196,11 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
                 <View
                   style={[
                     styles.priceBg,
-                    askPriceIncreased && styles.priceUpBg,
-                    askPriceDecreased && styles.priceDownBg,
+                    !loading && askPriceIncreased && styles.priceUpBg,
+                    !loading && askPriceDecreased && styles.priceDownBg,
                   ]}
                 >
-                  {rates ? (
+                  {!loading && rates ? (
                     <Text
                       style={[
                         styles.price,
@@ -234,8 +239,17 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
         >
           <View style={styles.overlay}>
             <View style={styles.absoluteOZTitle}>
-              {rates?.silverOuncePriceUsd?.bid ? (
-                <Text style={[styles.headerText]}>SILVER OZ</Text>
+              {!loading && rates?.silverOuncePriceUsd?.bid ? (
+                <Text
+                  style={[
+                    styles.headerText,
+                    {
+                      fontFamily: "Manrope-Bold",
+                    },
+                  ]}
+                >
+                  SILVER OZ
+                </Text>
               ) : (
                 <CustomRectangleLoader
                   style={{ width: 51, height: 15, borderRadius: 8 }}
@@ -256,7 +270,7 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
             ></View>
             <View style={styles.priceContainer}>
               <View style={styles.priceColumn}>
-                {rates?.silverOuncePriceUsd?.bid ? (
+                {!loading && rates?.silverOuncePriceUsd?.bid ? (
                   <Text style={[styles.label, styles.silverText]}>BID</Text>
                 ) : (
                   <CustomRectangleLoader
@@ -269,10 +283,13 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
                     colors={["#949494", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
                   />
                 )}
-                {rates ? (
+                {!loading && rates ? (
                   <Text
                     style={[
                       styles.price,
+                      {
+                        fontSize: 20,
+                      },
                       silverBidPriceIncreased && { color: PRICE_UP_COLOR },
                       silverBidPriceDecreased && { color: PRICE_DOWN_COLOR },
                     ]}
@@ -287,7 +304,7 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
                 )}
               </View>
               <View style={styles.priceColumn}>
-                {rates?.silverOuncePriceUsd?.ask ? (
+                {!loading && rates?.silverOuncePriceUsd?.ask ? (
                   <Text style={[styles.label, styles.silverText]}>ASK</Text>
                 ) : (
                   <CustomRectangleLoader
@@ -300,10 +317,11 @@ const PriceCard: React.FC<MetalRates | null> = (rates) => {
                     colors={["#949494", "rgba(255, 169, 169, 0.03)"]} // Optional, these are the default colors
                   />
                 )}
-                {rates ? (
+                {!loading && rates ? (
                   <Text
                     style={[
                       styles.price,
+                      { fontSize: 20 },
                       silverBidPriceIncreased && { color: PRICE_UP_COLOR },
                       silverBidPriceDecreased && { color: PRICE_DOWN_COLOR },
                     ]}
@@ -344,7 +362,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -14,
     backgroundColor: "#920000",
-    width: 76,
+    // width: 76,
     height: 34,
     // padding: 10,
     paddingHorizontal: 10,
@@ -380,6 +398,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     // fontWeight: "bold",
     color: "#FFFFFF",
+
     // textAlign: "center",
     // marginBottom: 12,
   },

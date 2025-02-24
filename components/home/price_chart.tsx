@@ -18,8 +18,12 @@ import { CustomRectangleLoader } from "./custom-loader";
 
 // Define a type for the keys of MetalRates
 type MetalRatesKeys = keyof MetalRates;
+export interface PriceChartProps {
+  rates: MetalRates;
+  loading: boolean;
+}
 
-const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
+const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
   const [isLoading, setIsLoading] = React.useState(true);
 
   const [previousRates, setPreviousRates] = useState<MetalRates | undefined>(
@@ -157,7 +161,7 @@ const PriceChart: React.FC<GoldOzPricingProps> = ({ rates }) => {
     }
   }, [rates]);
 
-  if (isLoading) {
+  if (isLoading || loading) {
     return <PriceChartLoader />;
   }
 

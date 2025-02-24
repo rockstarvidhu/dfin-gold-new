@@ -12,10 +12,12 @@ import { formatDateToCustomFormat } from "@/services/formatDate";
 
 const valueToLabelMap = {
   ouncePriceUsd: "Gold OZ",
-  gramPrice: "GRAM",
+  gramPrice: "GRAM 24K",
+  gramNineOneSix: "GRAM 22K",
   ttbPrice: "TTB",
   nineNineFive: "995",
   tripleNinePointFive: "999.5",
+  silverOuncePriceUsd: "Silver OZ",
 };
 
 const AlertItem = ({

@@ -32,6 +32,7 @@ export default function Layout() {
       <Drawer.Screen name="about-us" />
       <Drawer.Screen name="bank-details" />
       <Drawer.Screen name="notifications" />
+      <Drawer.Screen name="alert-history" />
     </Drawer>
   );
 }

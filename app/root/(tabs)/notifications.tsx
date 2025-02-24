@@ -4,11 +4,12 @@ import {
   TouchableOpacity,
   StyleSheet,
   useWindowDimensions,
+  ActivityIndicator,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView } from "react-native-gesture-handler";
+import { RefreshControl, ScrollView } from "react-native-gesture-handler";
 import NotificationItem from "../../../components/notifications/notification-item";
 import * as SecureStore from "expo-secure-store";
 import { Api } from "../../../api/api";
@@ -34,6 +35,7 @@ const Notifications = () => {
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Function to handle scroll events and trigger fetch data when reaching the end
   const handleScroll = (event: any) => {
@@ -46,9 +48,20 @@ const Notifications = () => {
       fetchNotifications();
     }
   };
+  // Pull-to-refresh handler
+  const onRefresh = () => {
+    setNotificationData([]); // Reset news data
+    fetchNotifications(true);
+  };
 
   // Function to fetch notifications
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (refresh = false) => {
+    if (!refresh) setIsLoading(true);
+    else {
+      setIsLoading(true);
+      setIsRefreshing(true); // Show refresh loader
+    }
+
     setIsLoading(true);
     const deviceId = await SecureStore.getItemAsync("device-id");
     let currUserID = await SecureStore.getItemAsync("user-id");
@@ -71,13 +84,14 @@ const Notifications = () => {
         );
 
       if (data) {
-        setNotificationData([...data?.notifications, ...notificationData]);
-
+        setNotificationData([...notificationData, ...data?.notifications]);
         setPage(page + 1);
       }
       setIsLoading(false);
+      setIsRefreshing(false);
     } catch (error) {
       setIsLoading(false);
+      setIsRefreshing(false);
       // Handle API request failure
       //console.error("API request failed:", error);
     }
@@ -123,6 +137,9 @@ const Notifications = () => {
         onScroll={handleScroll}
         scrollEventThrottle={16}
         contentContainerStyle={styles.scrollView}
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+        }
       >
         {isLoading && !notificationData.length ? (
           <View style={{ flex: 1, width: "100%", height: "100%" }}>
@@ -142,6 +159,12 @@ const Notifications = () => {
             <Text style={styles.textNoDetails}>
               {NOTIFICATION_CONSTANTS.EMPTY_NOTIFICATION_TITLE}
             </Text>
+          </View>
+        )}
+        {/* Bottom loader for pagination */}
+        {isLoading && notificationData.length > 0 && (
+          <View style={styles.bottomLoader}>
+            <ActivityIndicator size="large" color="#FFFFFF" />
           </View>
         )}
       </ScrollView>
@@ -190,6 +213,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingBottom: "40%",
+  },
+  bottomLoader: {
+    width: "100%",
+    paddingVertical: 20,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });
 

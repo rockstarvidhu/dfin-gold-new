@@ -18,7 +18,13 @@ import {
   Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { CARD_BORDER_COLOR, PRIMARY_BACKGROUND_COLOR } from "../constants";
+import {
+  CARD_BORDER_COLOR,
+  DARK_RED_FONT_COLOR,
+  PRICE_CHART_COLOR,
+  PRIMARY_BACKGROUND_COLOR,
+  YELLOW_COLOR,
+} from "../constants";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PaperProvider } from "react-native-paper";
@@ -85,12 +91,28 @@ const Layout: React.FC = () => {
     useState<Notifications.Notification | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [expoPushToken, setExpoPushToken] = useState("");
+  const [vibrationEnabled, setVibrationEnabled] = useState(true);
+  const [repeatEnabled, setRepeatEnabled] = useState(true);
 
   const notificationListener =
     useRef<ReturnType<typeof Notifications.addNotificationReceivedListener>>();
   const responseListener = useRef<Notifications.Subscription | null>(null);
 
+  // Load settings from SecureStore
+  const loadSettings = async () => {
+    try {
+      const vibrationValue = await SecureStore.getItemAsync("vibrationEnabled");
+      const repeatValue = await SecureStore.getItemAsync("repeatEnabled");
+
+      setVibrationEnabled(vibrationValue === "true");
+      setRepeatEnabled(repeatValue === "true");
+    } catch (error) {
+      console.error("Error loading settings from SecureStore:", error);
+    }
+  };
+
   useEffect(() => {
+    loadSettings();
     registerForPushNotificationsAsync().then(async (token) => {
       if (token) {
         setExpoPushToken(token.data);
@@ -100,15 +122,13 @@ const Layout: React.FC = () => {
 
     notificationListener.current =
       Notifications.addNotificationReceivedListener((notification) => {
-        console.log(notification?.request?.content?.data.news, "notification");
-
         // Trigger vibration when notification is received
-        if (Platform.OS === "android") {
-          // Longer vibration pattern: initial vibration followed by 3 pulses with gaps
-          Vibration.vibrate([0, 1000, 300, 500, 300, 500, 300, 500]);
-        } else {
-          Vibration.vibrate();
-        }
+        // if (Platform.OS === "android") {
+        //   // Longer vibration pattern: initial vibration followed by 3 pulses with gaps
+        //   Vibration.vibrate([0, 1000, 300, 500, 300, 500, 300, 500]);
+        // } else {
+        //   Vibration.vibrate();
+        // }
         // setModalVisible(true);
         if (notification?.request?.content?.data?.alertType == "rate-alert") {
           setModalVisible(true);
@@ -253,9 +273,17 @@ const Layout: React.FC = () => {
               style={styles.closeButton}
               onPress={() => setModalVisible(false)}
             >
-              <Ionicons name="close" size={24} color="#FFFFFF" />
+              <Ionicons name="close" size={24} color={DARK_RED_FONT_COLOR} />
             </TouchableOpacity>
-            <Image
+            <Ionicons
+              name="checkmark-circle-outline"
+              size={62}
+              color={DARK_RED_FONT_COLOR}
+              style={{
+                marginBottom: 10,
+              }}
+            />
+            {/* <Image
               source={require("../assets/checkmark.png")}
               style={{
                 width: 52,
@@ -264,12 +292,12 @@ const Layout: React.FC = () => {
                 //marginTop: 20,
               }}
               resizeMode="contain"
-            />
+            /> */}
             <Text
               style={{
-                fontFamily: "OpenSans-SemiBold",
+                fontFamily: "Manrope-ExtraBold",
                 fontSize: 12,
-                color: "#FFFFFF",
+                color: DARK_RED_FONT_COLOR,
                 marginRight: 20,
                 marginLeft: 20,
                 marginBottom: 5,
@@ -279,9 +307,9 @@ const Layout: React.FC = () => {
             </Text>
             <Text
               style={{
-                fontFamily: "OpenSans-SemiBold",
+                fontFamily: "Manrope-Regular",
                 fontSize: 12,
-                color: "#FFFFFF",
+                color: DARK_RED_FONT_COLOR,
                 marginRight: 20,
                 marginLeft: 20,
               }}
@@ -311,11 +339,11 @@ const styles = StyleSheet.create({
     zIndex: 9999,
   },
   modalView: {
-    backgroundColor: "#000000",
+    backgroundColor: PRICE_CHART_COLOR,
     width: "85%",
     height: 166,
     borderRadius: 20,
-    borderWidth: 1,
+    // borderWidth: 1,
     borderColor: CARD_BORDER_COLOR,
     padding: 35,
     alignItems: "center",

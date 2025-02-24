@@ -1,17 +1,25 @@
-import { View, Text, Image } from "react-native";
+import { View, Text, Image, Modal, TouchableOpacity } from "react-native";
 import { StyleSheet } from "react-native";
 import React, { useEffect, useState, memo } from "react"; // Import memo
 import * as SecureStore from "expo-secure-store";
 import { AntDesign, Feather } from "@expo/vector-icons";
 import { getFormattedDateAndTime } from "@/services/getFormattedTime";
+import { DARK_RED_FONT_COLOR, PRICE_CHART_COLOR } from "@/constants";
+import { router } from "expo-router";
 
 interface HeaderProps {
   showDates?: boolean; // Optional prop to conditionally show date and time
+  showSettings?: boolean; // Optional prop to conditionally show settings button
 }
 
-const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
+const LogoHeader: React.FC<HeaderProps> = ({
+  showDates = false,
+  showSettings = false,
+}) => {
   const [logoUri, setLogoUri] = useState<string | undefined>(undefined);
   const [companyName, setCompanyName] = useState<string | undefined>();
+  const [dropdownVisible, setDropdownVisible] = useState(false); // State for dropdown visibility
+  const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 }); // Position of the dropdown
 
   useEffect(() => {
     loadDataFromStorage();
@@ -30,6 +38,20 @@ const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
 
   const { dayOfWeek, fullDate, formattedTime } = getFormattedDateAndTime();
 
+  const handleSettingsPress = () => {
+    setDropdownVisible(false); // Close the dropdown
+    console.log("Settings option selected");
+    router.push("/root/(tabs)/settings");
+    // Navigate to the settings screen or perform any action here
+  };
+
+  const showDropdown = (event: any) => {
+    // Get the position of the 3-dot button
+    const { pageX, pageY } = event.nativeEvent;
+    setDropdownPosition({ x: pageX, y: pageY });
+    setDropdownVisible(true);
+  };
+
   return (
     <View style={styles.mainContainer}>
       {showDates && (
@@ -41,7 +63,6 @@ const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
                 fontSize: 14,
                 fontFamily: "Manrope-Bold",
                 color: "#FFCB84",
-                // marginTop: 2,
               }}
             >
               {formattedTime}
@@ -49,7 +70,6 @@ const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
           </View>
 
           <View style={styles.centerContainer}>
-            {/* //TODO - update proper logo here */}
             <Image
               source={require("../../assets/dfin-white.png")} // Local image path
               style={styles.image} // Add the style you need for the image
@@ -64,7 +84,6 @@ const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
                 fontSize: 12,
                 fontFamily: "Manrope-Bold",
                 color: "#FFCB84",
-                // marginTop: 2,
               }}
             >
               {fullDate}
@@ -74,7 +93,6 @@ const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
                 fontSize: 9,
                 fontFamily: "Manrope-Medium",
                 color: "#FFCB84",
-                // marginTop: 2,
               }}
             >
               {dayOfWeek}
@@ -84,41 +102,106 @@ const LogoHeader: React.FC<HeaderProps> = ({ showDates = false }) => {
       )}
 
       {!showDates && (
-        <View style={styles.centerContainer}>
-          {/* //TODO - update proper logo here */}
-          <Image
-            source={require("../../assets/dfin-white.png")} // Local image path
-            style={styles.image} // Add the style you need for the image
-            resizeMode="contain"
-          />
-        </View>
+        <>
+          {/* Centered Logo */}
+          <View style={styles.centerContainer}>
+            <Image
+              source={require("../../assets/dfin-white.png")} // Local image path
+              style={styles.image} // Add the style you need for the image
+              resizeMode="contain"
+            />
+          </View>
+          {showSettings && (
+            <TouchableOpacity
+              style={styles.dropdownButton}
+              onPress={(event) => showDropdown(event)}
+            >
+              <Feather name="more-vertical" size={24} color="#FFCB84" />
+            </TouchableOpacity>
+          )}
+
+          {/* 3-dot dropdown button on the right */}
+        </>
       )}
+
+      {/* Dropdown Modal */}
+      <Modal
+        transparent={true}
+        visible={dropdownVisible}
+        animationType="fade"
+        onRequestClose={() => setDropdownVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          onPress={() => setDropdownVisible(false)}
+        >
+          <View
+            style={[
+              styles.dropdownMenu,
+              {
+                position: "absolute",
+                top: dropdownPosition.y + -10, // Position dropdown below the button
+                left: dropdownPosition.x - 110, // Adjust to align dropdown properly
+              },
+            ]}
+          >
+            <TouchableOpacity onPress={handleSettingsPress}>
+              <Text style={styles.dropdownItem}>Settings</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
+
 const styles = StyleSheet.create({
   mainContainer: {
-    // backgroundColor: "yellow",
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between", // Ensures side items go to edges
+    justifyContent: "space-between",
     width: "100%",
-    position: "relative", // Allows absolute positioning of the logo
-    // marginBottom: 50,
+    position: "relative",
   },
   sideContainer: {
-    // flex: 1, // Ensures both side elements are pushed outward
     alignItems: "center",
   },
   centerContainer: {
-    position: "absolute", // Positions the logo exactly in the center
+    position: "absolute",
     left: "50%",
-    transform: [{ translateX: -59 / 2 }], // Adjust for logo width (50px / 2)
+    transform: [{ translateX: -59 / 2 }],
     alignItems: "center",
   },
   image: {
     height: 93,
     width: 59,
+  },
+  dropdownButton: {
+    position: "absolute",
+    right: 10, // Align the button to the rightmost side
+  },
+  modalOverlay: {
+    flex: 1,
+    // backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+  },
+  dropdownMenu: {
+    backgroundColor: PRICE_CHART_COLOR,
+    borderRadius: 8,
+    paddingVertical: 2,
+    paddingHorizontal: 10,
+    width: 126,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  dropdownItem: {
+    fontSize: 14,
+    fontFamily: "Manrope-Medium",
+    color: DARK_RED_FONT_COLOR,
+    paddingVertical: 10,
   },
 });
 

@@ -144,7 +144,7 @@ const ContactUs = () => {
                 scalesPageToFit={true}
                 bounces={false}
                 javaScriptEnabled
-                style={[styles.webViewStyle, { width: width * 0.85 - 15 }]}
+                style={[styles.webViewStyle, { width: width * 0.85 - 20 }]}
                 source={{
                   html: `
                 <!DOCTYPE html>
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     overflow: "hidden",
     backgroundColor: PRICE_CHART_COLOR,
-    height: 240,
+    height: 125,
   },
   contactUsSecondContainer: {
     width: "100%",

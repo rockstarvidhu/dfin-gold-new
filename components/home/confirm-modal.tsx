@@ -2,7 +2,7 @@ import { CARD_BORDER_COLOR, PRICE_CHART_COLOR } from "@/constants";
 import React from "react";
 import { Modal, View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { AntDesign, Ionicons } from "@expo/vector-icons"; // Make sure to import Ionicons
+import { AntDesign, Feather, Ionicons } from "@expo/vector-icons"; // Make sure to import Ionicons
 
 type Props = {
   visible: boolean;
@@ -42,19 +42,18 @@ const ConfirmModal = ({ visible, onConfirm, onCancel, description }: Props) => {
     >
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          <AntDesign
-            marginTop={-10}
-            name="infocirlceo"
+          <Feather
+            // marginTop={-10}
             size={45}
             color="#821317"
             style={{}}
+            name="info"
           />
-          <View style={{ width: "100%", paddingHorizontal: 20 }}></View>
           <View
             style={[
               styles.descriptionContainer,
               {
-                marginTop: 10,
+                marginTop: 15,
               },
             ]}
           >
@@ -94,7 +93,8 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     backgroundColor: PRICE_CHART_COLOR,
-    padding: 20,
+    // padding: 20,
+    paddingHorizontal: 20,
     borderRadius: 20,
     width: "80%",
     alignItems: "center",
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     borderColor: CARD_BORDER_COLOR,
     height: 190,
     justifyContent: "space-between",
-    paddingVertical: 40,
+    paddingVertical: 23,
   },
   descriptionContainer: {
     flexDirection: "row",
@@ -121,9 +121,11 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "center",
+    // justifyContent: "space-between",
     width: "100%",
-    marginTop: 20,
+    marginTop: 18,
+    gap: 10,
   },
   button: {
     width: "45%",

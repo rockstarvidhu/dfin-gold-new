@@ -13,7 +13,7 @@ import {
 import DropDownPicker from "react-native-dropdown-picker";
 import { API_URL } from "../../../../config";
 import * as SecureStore from "expo-secure-store";
-import { AntDesign } from "@expo/vector-icons";
+import { AntDesign, Feather, Ionicons } from "@expo/vector-icons";
 import AlertLoader from "../../../../components/home/alert_loader";
 import Toast from "react-native-toast-message";
 import { RATE_ALERT_CONSTANTS } from "../../../../constants/rate-alert";
@@ -35,10 +35,25 @@ import { RateAlertShimmer } from "@/components/home/custom-home-loader";
 import { GradientWrapper } from "@/components/layout/gradient-wrapper";
 import LogoHeader from "../../../../components/home/logo-header";
 import { RateAlertLoader } from "@/components/home/custom-loader";
+import { router } from "expo-router";
+import RateLimitModal from "@/components/home/rate-limit-modal";
+
+interface Alert {
+  _id: string;
+  // Add other alert properties as needed
+}
+
+interface LiveRates {
+  [key: string]: {
+    bid: number;
+    ask: number;
+  };
+}
 
 const Notifications = () => {
   const [items, setItems] = useState([
     { label: "Gold OZ", value: "ouncePriceUsd" },
+    { label: "Silver OZ", value: "silverOuncePriceUsd" },
     { label: "GRAM 24K", value: "gramPrice" },
     { label: "GRAM 22K", value: "gramNineOneSix" },
     { label: "TTB", value: "ttbPrice" },
@@ -58,10 +73,11 @@ const Notifications = () => {
   const scrollViewRef = useRef<ScrollView>(null);
   const apiService = new Api();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
+  const [showRateLimitModal, setShowRateLimitModal] = useState(false);
 
   const [alertToDelete, setAlertToDelete] = useState<string | null>(null);
 
-  const [alerts, setAlerts] = useState([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
@@ -76,6 +92,7 @@ const Notifications = () => {
       const deviceId = await SecureStore.getItemAsync("device-id");
 
       const response = await fetch(
+        //TODO - add company code also
         `${API_URL}/alerts?deviceId=${deviceId}&page=${pageNumber}&perPage=6`,
         {
           method: "GET",
@@ -91,7 +108,7 @@ const Notifications = () => {
         if (isRefreshing) {
           setAlerts(data.alerts);
         } else {
-          setAlerts((prev) => [...prev, ...data.alerts]);
+          setAlerts((prev: Alert[]) => [...prev, ...data.alerts]);
         }
         setHasMore(data.alerts.length === 6);
       } else {
@@ -161,24 +178,23 @@ const Notifications = () => {
     }
   };
 
-  interface LiveRates {
-    [key: string]: {
-      bid: number;
-      ask: number;
-    };
-  }
-
-  const { liveRates } = useSSE() as { liveRates: LiveRates };
+  const { liveRates } = useSSE() as { liveRates: LiveRates | null };
 
   const setAlert = async () => {
+    if (alerts.length >= 10) {
+      setShowRateLimitModal(true);
+      return;
+    }
     const deviceId = await SecureStore.getItemAsync("device-id");
-    console.log("deviceId", deviceId);
     const params = {
       rateType: priceType,
       companyId: userID,
       targetPrice: parseFloat(targetPrice),
       isLessThanOrEqualTo:
-        targetPrice > liveRates?.[priceType]?.bid ? false : true,
+        parseFloat(targetPrice) >
+        (liveRates?.[priceType as keyof LiveRates]?.bid ?? 0)
+          ? false
+          : true,
       deviceId: deviceId,
     };
 
@@ -267,6 +283,11 @@ const Notifications = () => {
     loadDataFromStorage();
   }, []);
 
+  const handleHistoryPress = () => {
+    router.push("/root/(tabs)/alert-history");
+    // Navigate to the settings screen or perform any action here
+  };
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     const paddingToBottom = 20; // how far from the bottom you want to trigger loading more
@@ -321,7 +342,7 @@ const Notifications = () => {
               marginBottom: 90,
             }}
           >
-            <LogoHeader />
+            <LogoHeader showSettings={true} />
           </View>
           <Text style={styles.rateAlertText}>
             {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
@@ -348,6 +369,7 @@ const Notifications = () => {
               <AntDesign name="caretup" size={12} color={DARK_RED_FONT_COLOR} />
             )}
             dropDownContainerStyle={styles.dropDownContainerStyle}
+            maxHeight={300}
             TickIconComponent={({ style }) => (
               <AntDesign
                 name="checkcircleo"
@@ -402,15 +424,25 @@ const Notifications = () => {
           {/* Alerts Section */}
           <View style={styles.alertsContainer}>
             {alerts.map((item, index) => (
-              <AlertItem
-                key={item._id?.toString() || index.toString()}
-                alertItem={item}
-                onDeleteClick={onDeleteClick}
-              />
+              <>
+                <AlertItem
+                  key={item._id?.toString() || index.toString()}
+                  alertItem={item}
+                  onDeleteClick={onDeleteClick}
+                />
+              </>
             ))}
+            <TouchableOpacity
+              style={styles.previousAlertsContainer}
+              onPress={handleHistoryPress}
+            >
+              <Text style={styles.previousTextStyle}>View previous alerts</Text>
+
+              <Feather name="arrow-right" size={20} color="white" />
+            </TouchableOpacity>
 
             {/* Loading indicator */}
-            {loading && !refreshing && (
+            {loading && (
               <View style={styles.loaderContainer}>
                 <ActivityIndicator size="small" color="#FFFFFF" />
               </View>
@@ -424,6 +456,13 @@ const Notifications = () => {
             )}
           </View>
         </ScrollView>
+        <RateLimitModal
+          visible={showRateLimitModal}
+          onClose={() => {
+            setShowRateLimitModal(false);
+          }}
+          message="You must delete existing alerts before adding new ones."
+        />
 
         <ConfirmModal
           visible={showDeleteAlert}
@@ -457,7 +496,6 @@ const styles = StyleSheet.create({
   alertsContainer: {
     marginTop: 20,
     paddingHorizontal: 9,
-    //paddingHorizontal: 16,
   },
   mainContainer: {
     backgroundColor: "#000000",
@@ -470,7 +508,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     fontFamily: "Manrope-ExtraBold",
     fontSize: 17,
-    // marginTop: 49,
   },
   dropDownStyle: {
     backgroundColor: PRICE_CHART_COLOR,
@@ -478,7 +515,6 @@ const styles = StyleSheet.create({
     height: 63,
     borderWidth: 0,
     borderRadius: 13,
-    // borderColor: CARD_BORDER_COLOR,
   },
   dropDownTextStyle: {
     fontFamily: "Manrope-ExtraBold",
@@ -498,7 +534,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     alignSelf: "center",
     marginTop: 30,
-    // textTransform: "uppercase",
   },
   priceWidthStyle: {
     width: 100,
@@ -555,20 +590,36 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope-SemiBold",
     fontSize: 15,
     marginRight: 20,
-    // textTransform: "uppercase",
     marginLeft: 20,
+  },
+  previousAlertsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    // paddingVertical: 10,
+  },
+  previousTextStyle: {
+    fontFamily: "Manrope-SemiBold",
+    fontSize: 15,
+    color: "#FFFFFF",
+    textDecorationLine: "underline",
+    // fontWeight: "bold",
+  },
+  rightArrow: {
+    marginLeft: 8,
   },
   alertListContainer: {
     height: 300,
     marginTop: 20,
-    //backgroundColor: CARD_BACKGROUND_COLOR,
     borderRadius: 9,
   },
   alertListContent: {
     paddingVertical: 10,
   },
   loaderContainer: {
-    paddingVertical: 20,
+    // paddingVertical: 20,
+    position: "absolute",
+    bottom: 0,
     alignItems: "center",
   },
   emptyContainer: {
