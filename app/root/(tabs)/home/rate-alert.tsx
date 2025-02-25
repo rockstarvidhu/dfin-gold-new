@@ -400,7 +400,10 @@ const Notifications = () => {
 
           <View style={styles.rateTypeContainer}>
             <Text style={styles.rateTextStyle}>
-              {priceType == "ouncePriceUsd" ? "USD" : "AED"}
+              {priceType === "ouncePriceUsd" ||
+              priceType === "silverOuncePriceUsd"
+                ? "USD"
+                : "AED"}
             </Text>
 
             <TextInput

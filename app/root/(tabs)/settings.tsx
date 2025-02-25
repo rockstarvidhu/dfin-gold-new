@@ -5,56 +5,170 @@ import { DARK_RED_FONT_COLOR, RED_BG } from "@/constants"; // Assuming RED_BG is
 import { useNavigation } from "expo-router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as SecureStore from "expo-secure-store";
+import { API_URL } from "@/config";
+import Toast from "react-native-toast-message";
 
 const Settings = () => {
   const navigation = useNavigation();
-
+  const [isLoading, setIsLoading] = useState(false);
+  const [alertSettings, setAlertSettings] = useState<any>();
   // State for the toggle buttons
   const [isVibrationEnabled, setIsVibrationEnabled] = useState(false);
   const [isRepeatEnabled, setIsRepeatEnabled] = useState(false);
 
-  // Function to save a value to SecureStore
-  const saveToSecureStore = async (key: string, value: string) => {
-    try {
-      await SecureStore.setItemAsync(key, value);
-      console.log(`Saved ${key}: ${value}`);
-    } catch (error) {
-      console.error(`Error saving ${key}:`, error);
-    }
-  };
-
-  // Function to load values from SecureStore
-  const loadFromSecureStore = async () => {
-    try {
-      const vibrationValue = await SecureStore.getItemAsync("vibrationEnabled");
-      const repeatValue = await SecureStore.getItemAsync("repeatEnabled");
-
-      if (vibrationValue !== null) {
-        setIsVibrationEnabled(vibrationValue === "true");
-      }
-      if (repeatValue !== null) {
-        setIsRepeatEnabled(repeatValue === "true");
-      }
-    } catch (error) {
-      console.error("Error loading values from SecureStore:", error);
-    }
-  };
-
-  // Load the initial values from SecureStore when the component mounts
-  useEffect(() => {
-    loadFromSecureStore();
-  }, []);
-
   // Handlers for toggles
   const handleVibrationToggle = (value: boolean) => {
     setIsVibrationEnabled(value);
-    saveToSecureStore("vibrationEnabled", value.toString());
+
+    let notificationProfile;
+    if (value) {
+      if (isRepeatEnabled) {
+        notificationProfile = "custom-long-vibration";
+      } else {
+        notificationProfile = "default-vibration";
+      }
+    } else {
+      if (isRepeatEnabled) {
+        notificationProfile = "custom-no-vibration";
+      } else {
+        notificationProfile = "default";
+      }
+    }
+
+    updateAlertSettings(notificationProfile);
   };
 
   const handleRepeatToggle = (value: boolean) => {
     setIsRepeatEnabled(value);
-    saveToSecureStore("repeatEnabled", value.toString());
+
+    let notificationProfile;
+    if (value) {
+      if (isVibrationEnabled) {
+        notificationProfile = "custom-long-vibration";
+      } else {
+        notificationProfile = "custom-no-vibration";
+      }
+    } else {
+      if (isVibrationEnabled) {
+        notificationProfile = "default-vibration";
+      } else {
+        notificationProfile = "default";
+      }
+    }
+
+    updateAlertSettings(notificationProfile);
   };
+
+  // Function to fetch alert settings
+  const fetchAlertSettings = async () => {
+    try {
+      // Read credentials directly from SecureStore
+      const deviceId = await SecureStore.getItemAsync("device-id");
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!deviceId || !userId) {
+        console.log("Missing credentials");
+        return;
+      }
+
+      setIsLoading(true);
+
+      // Encode deviceId to ensure it's safe for use in the URL
+      const encodedDeviceId = encodeURIComponent(deviceId);
+
+      // Make the API request
+      const response = await fetch(
+        `${API_URL}/alerts/settings?deviceId=${encodedDeviceId}&companyId=${userId}`,
+        {
+          method: "GET",
+          headers: {
+            accept: "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setAlertSettings(data); // Update alert settings state
+        if (data.notificationProfile == "custom-long-vibration") {
+          setIsVibrationEnabled(true);
+          setIsRepeatEnabled(true);
+        } else if (data.notificationProfile == "custom-no-vibration") {
+          setIsVibrationEnabled(false);
+          setIsRepeatEnabled(true);
+        } else if (data.notificationProfile == "default-vibration") {
+          setIsVibrationEnabled(true);
+          setIsRepeatEnabled(false);
+        } else if (data.notificationProfile == "default") {
+          setIsVibrationEnabled(false);
+          setIsRepeatEnabled(false);
+        }
+      } else {
+        console.error("Error or empty response:", {
+          status: response.status,
+          data,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching alert settings:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const updateAlertSettings = async (notificationProfile: string) => {
+    try {
+      // Read credentials directly from SecureStore
+      const deviceId = await SecureStore.getItemAsync("device-id");
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!deviceId || !userId) {
+        console.log("Missing credentials");
+        return;
+      }
+
+      // Prepare the payload
+      const payload = {
+        companyId: userId,
+        deviceId: deviceId,
+        notificationProfile: notificationProfile,
+      };
+
+      // Make the POST request
+      const response = await fetch(`${API_URL}/alerts/settings`, {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      console.log("Response:", data);
+
+      if (response.ok) {
+        // Toast.show({
+        //   type: "success",
+        //   text1: "Alert settings updated successfully.",
+        //   text2: "",
+        // });
+        return data; // Return the response data if needed
+      } else {
+        console.error("Error updating alert settings:", {
+          status: response.status,
+          data,
+        });
+      }
+    } catch (error) {
+      console.error("Error in updateAlertSettings:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAlertSettings();
+  }, []);
 
   return (
     <SafeAreaView style={styles.safeAreaContainer}>

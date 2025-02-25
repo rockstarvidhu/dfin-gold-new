@@ -21,8 +21,19 @@ const LogoHeader: React.FC<HeaderProps> = ({
   const [dropdownVisible, setDropdownVisible] = useState(false); // State for dropdown visibility
   const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 }); // Position of the dropdown
 
+  // State for live date and time
+  const [dateTime, setDateTime] = useState(getFormattedDateAndTime());
+
   useEffect(() => {
     loadDataFromStorage();
+
+    // Set up an interval to update the time every minute
+    const interval = setInterval(() => {
+      setDateTime(getFormattedDateAndTime());
+    }, 5000); // 60000ms = 1 minute
+
+    // Cleanup the interval when the component unmounts
+    return () => clearInterval(interval);
   }, []);
 
   const loadDataFromStorage = async () => {
@@ -35,8 +46,6 @@ const LogoHeader: React.FC<HeaderProps> = ({
       console.error("Error loading data from AsyncStorage:", error);
     }
   };
-
-  const { dayOfWeek, fullDate, formattedTime } = getFormattedDateAndTime();
 
   const handleSettingsPress = () => {
     setDropdownVisible(false); // Close the dropdown
@@ -65,7 +74,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
                 color: "#FFCB84",
               }}
             >
-              {formattedTime}
+              {dateTime.formattedTime}
             </Text>
           </View>
 
@@ -86,7 +95,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
                 color: "#FFCB84",
               }}
             >
-              {fullDate}
+              {dateTime.fullDate}
             </Text>
             <Text
               style={{
@@ -95,7 +104,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
                 color: "#FFCB84",
               }}
             >
-              {dayOfWeek}
+              {dateTime.dayOfWeek}
             </Text>
           </View>
         </>

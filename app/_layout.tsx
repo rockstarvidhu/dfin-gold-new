@@ -49,17 +49,73 @@ Notifications.setNotificationHandler({
     shouldSetBadge: true,
   }),
 });
+// Define notification channel profiles
+const notificationProfiles = {
+  profile1: {
+    name: "Default Sound + Long Vibration",
+    channelId: "profile1",
+    sound: "default", // Use default system sound
+    vibrationPattern: [0, 1000, 500, 1000, 500, 1000], // Long vibration pattern
+    enableVibrate: true,
+  },
+  profile2: {
+    name: "No Sound + No Vibration",
+    channelId: "profile2",
+    sound: null,
+    vibrationPattern: [],
+    enableVibrate: false,
+  },
+  profile3: {
+    name: "Custom Sound + Vibration",
+    channelId: "profile3",
+    sound: "sound.wav",
+    vibrationPattern: [0, 250, 250, 250],
+    enableVibrate: true,
+  },
+  profile4: {
+    name: "Custom Sound + No Vibration",
+    channelId: "profile4",
+    sound: "sound.wav",
+    vibrationPattern: [],
+    enableVibrate: false,
+  },
+};
 
 async function registerForPushNotificationsAsync() {
   let token;
 
   if (Platform.OS === "android") {
+    // Default channel with default sound
     await Notifications.setNotificationChannelAsync("default", {
-      name: "default",
+      name: "Default",
+      importance: Notifications.AndroidImportance.DEFAULT,
+      vibrationPattern: [0], // No vibration
+      sound: "default", // Default system sound
+    });
+
+    // Default channel with vibration and default sound
+    await Notifications.setNotificationChannelAsync("default-vibration", {
+      name: "Default with Vibration",
+      importance: Notifications.AndroidImportance.HIGH,
+      enableVibrate: true,
+      vibrationPattern: [0, 250, 250, 250], // Short vibration pattern
+      sound: "default", // Default system sound
+    });
+
+    // Custom sound with long vibration
+    await Notifications.setNotificationChannelAsync("custom-long-vibration", {
+      name: "Custom Sound with Long Vibration",
       importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250, 250, 250, 250],
-      lightColor: "#FF231F7C",
-      sound: "sound.wav", // Provide ONLY the base filename
+      vibrationPattern: [0, 1000, 500, 1000], // Long vibration pattern
+      sound: "sound.wav",
+    });
+
+    // Custom sound without vibration
+    await Notifications.setNotificationChannelAsync("custom-no-vibration", {
+      name: "Custom Sound without Vibration",
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0], // No vibration
+      sound: "sound.wav",
     });
   }
 
@@ -82,6 +138,7 @@ async function registerForPushNotificationsAsync() {
       projectId: Constants?.expoConfig?.extra?.eas.projectId,
     });
   }
+  console.log("token:", token);
 
   return token;
 }
@@ -122,14 +179,14 @@ const Layout: React.FC = () => {
 
     notificationListener.current =
       Notifications.addNotificationReceivedListener((notification) => {
-        // Trigger vibration when notification is received
+        // // Trigger vibration when notification is received
         // if (Platform.OS === "android") {
         //   // Longer vibration pattern: initial vibration followed by 3 pulses with gaps
         //   Vibration.vibrate([0, 1000, 300, 500, 300, 500, 300, 500]);
         // } else {
         //   Vibration.vibrate();
         // }
-        // setModalVisible(true);
+        // // setModalVisible(true);
         if (notification?.request?.content?.data?.alertType == "rate-alert") {
           setModalVisible(true);
           setNotification(notification);
