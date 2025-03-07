@@ -97,13 +97,13 @@ const BankDetails = () => {
           </View>
         </View>
 
-        <View style={styles.bankInfoWrapper}>
-          <ImageBackground
-            source={require("../../../assets/bank-spiral.png")} // Replace with your image path
-            style={styles.backgroundInfoImage}
-            resizeMode="cover"
-          >
-            {showBankAddress ? (
+        {showBankAddress ? (
+          <View style={styles.bankInfoWrapper}>
+            <ImageBackground
+              source={require("../../../assets/bank-spiral.png")}
+              style={styles.backgroundInfoImage}
+              resizeMode="cover"
+            >
               <View style={styles.viewBankDetails}>
                 <BankItem
                   fieldName={"Bank Name"}
@@ -123,26 +123,20 @@ const BankDetails = () => {
                 <BankItem fieldName={"City"} value={bankAddress?.city} />
                 <BankItem fieldName={"Country"} value={bankAddress?.country} />
               </View>
-            ) : (
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="text-box-remove-outline"
-                  size={48}
-                  color="#FFFFFF"
-                />
-                <Text style={styles.textNoDetails}>
-                  {BANK_DETAIL_CONSTANTS.EMPTY_TITLE}
-                </Text>
-              </View>
-            )}
-          </ImageBackground>
-        </View>
+            </ImageBackground>
+          </View>
+        ) : (
+          <View style={styles.emptyStateContainer}>
+            <MaterialCommunityIcons
+              name="text-box-remove-outline"
+              size={48}
+              color="#FFFFFF"
+            />
+            <Text style={styles.textNoDetails}>
+              {BANK_DETAIL_CONSTANTS.EMPTY_TITLE}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -168,16 +162,17 @@ const styles = StyleSheet.create({
     position: "absolute",
   },
   scrollView: {
-    // paddingHorizontal: 25,
     alignItems: "center",
     paddingTop: 20,
     paddingBottom: 50,
+    flexGrow: 1,
   },
   viewRow: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10,
     marginTop: 10,
+    width: "100%",
   },
   viewCenter: {
     flex: 1,
@@ -200,7 +195,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#FFFFFF",
     fontFamily: "Manrope-Regular",
-    marginTop: 5,
+    marginTop: 15,
+  },
+  emptyStateContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: -60,
   },
 });
 

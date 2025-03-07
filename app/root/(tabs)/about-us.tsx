@@ -77,8 +77,8 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 10,
-    marginTop: 10,
+    marginBottom: 20,
+    marginTop: 30,
     justifyContent: "center", // Centers the title
   },
   backButton: {

@@ -107,12 +107,17 @@ const News = () => {
     <SafeAreaView style={styles.safeAreaContainer}>
       {/* Header */}
       <View style={styles.headerContainer}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
           <Ionicons name="arrow-back-outline" size={24} color="white" />
         </TouchableOpacity>
         <View style={styles.titleContainer}>
           <Text style={styles.titleText}>{NEWS_CONSTANTS.NEWS_TITLE}</Text>
         </View>
+        {/* Empty view to balance the back button and center the title */}
+        <View style={styles.backButton} />
       </View>
 
       {/* News List with Pull-to-Refresh */}
@@ -171,13 +176,22 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 10,
     marginTop: 30,
     paddingHorizontal: 20,
   },
+  backButton: {
+    width: 24,
+    height: 24,
+  },
   titleContainer: {
-    flex: 1,
+    position: "absolute",
+    left: 0,
+    right: 0,
     alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
   },
   titleText: {
     fontSize: 16,

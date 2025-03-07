@@ -122,7 +122,10 @@ const Notifications = () => {
     <SafeAreaView style={styles.safeAreaView}>
       <View style={styles.viewRow}>
         {/* Back Button */}
-        <TouchableOpacity onPress={() => navigaion.goBack()}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigaion.goBack()}
+        >
           <Ionicons name="arrow-back-outline" size={24} color="white" />
         </TouchableOpacity>
 
@@ -132,6 +135,9 @@ const Notifications = () => {
             {NOTIFICATION_CONSTANTS.NOTIFICATION_TITLE}
           </Text>
         </View>
+
+        {/* Empty view to balance the back button and center the title */}
+        <View style={styles.backButton} />
       </View>
       <ScrollView
         onScroll={handleScroll}
@@ -186,16 +192,22 @@ const styles = StyleSheet.create({
   viewRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 10,
-    marginTop: 10,
+    marginTop: 30,
     paddingHorizontal: 20,
-    position: "relative",
+  },
+  backButton: {
+    width: 24,
+    height: 24,
   },
   viewCenter: {
     position: "absolute",
     left: 0,
     right: 0,
     alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
   },
   textTitle: {
     fontSize: 16,
