@@ -100,10 +100,19 @@ const LogoHeader: React.FC<HeaderProps> = ({
       {showDates && (
         <>
           <View style={styles.sideContainer}>
-            <Feather name="clock" size={29} color="#FFCB84" />
+            <Feather
+              name="clock"
+              size={28}
+              color="#FFCB84"
+              style={
+                {
+                  // marginTop: 10,
+                }
+              }
+            />
             <Text
               style={{
-                fontSize: 14,
+                fontSize: 12,
                 fontFamily: "Manrope-Bold",
                 color: "#FFCB84",
               }}
@@ -121,10 +130,19 @@ const LogoHeader: React.FC<HeaderProps> = ({
           </View>
 
           <View style={styles.sideContainer}>
-            <AntDesign name="calendar" size={29} color="#FFCB84" />
+            <AntDesign
+              name="calendar"
+              size={28}
+              color="#FFCB84"
+              style={
+                {
+                  // marginTop: 20,
+                }
+              }
+            />
             <Text
               style={{
-                fontSize: 12,
+                fontSize: 11,
                 fontFamily: "Manrope-Bold",
                 color: "#FFCB84",
               }}
@@ -133,7 +151,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
             </Text>
             <Text
               style={{
-                fontSize: 9,
+                fontSize: 8,
                 fontFamily: "Manrope-Medium",
                 color: "#FFCB84",
               }}
@@ -208,6 +226,8 @@ const styles = StyleSheet.create({
   },
   sideContainer: {
     alignItems: "center",
+    // paddingTop: 10,
+    // marginTop: 10,
   },
   centerContainer: {
     position: "absolute",
@@ -218,6 +238,7 @@ const styles = StyleSheet.create({
   image: {
     height: 93,
     width: 59,
+    marginTop: -20,
     // objectFit: "scale-down",
   },
   dropdownButton: {

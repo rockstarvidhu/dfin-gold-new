@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     alignItems: "center",
     paddingBottom: 50,
-    paddingTop: 90,
+    paddingTop: 89,
   },
   titleContainer: {
     flexDirection: "row",

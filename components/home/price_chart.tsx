@@ -307,6 +307,8 @@ const styles = StyleSheet.create({
   metalColumn: {
     flex: 0.6,
     flexDirection: "row",
+    // justifyContent: "center",
+    // alignItems: "center",
     //flex: 1
   },
   verticalLine: {

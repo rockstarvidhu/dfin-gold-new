@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 40,
-    paddingTop: 90,
+    paddingTop: 89,
     paddingHorizontal: 25,
   },
   scrollContentKeyboard: {
