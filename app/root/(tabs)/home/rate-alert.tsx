@@ -90,10 +90,11 @@ const Notifications = () => {
 
       setLoading(true);
       const deviceId = await SecureStore.getItemAsync("device-id");
+      const userId = await SecureStore.getItemAsync("user-id");
 
       const response = await fetch(
         //TODO - add company code also
-        `${API_URL}/alerts?deviceId=${deviceId}&page=${pageNumber}&perPage=6`,
+        `${API_URL}/alerts?deviceId=${deviceId}&comapanyId=${userId}&page=${pageNumber}&perPage=10`,
         {
           method: "GET",
           headers: {
@@ -101,6 +102,7 @@ const Notifications = () => {
           },
         }
       );
+      console.log("response", response);
 
       const data = await response.json();
 
@@ -181,6 +183,9 @@ const Notifications = () => {
   const { liveRates } = useSSE() as { liveRates: LiveRates | null };
 
   const setAlert = async () => {
+    if (!targetPrice) {
+      return;
+    }
     if (alerts.length >= 10) {
       setShowRateLimitModal(true);
       return;
@@ -490,7 +495,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 40,
-    paddingTop: 140,
+    paddingTop: 90,
     paddingHorizontal: 25,
   },
   scrollContentKeyboard: {

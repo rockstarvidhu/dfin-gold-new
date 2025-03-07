@@ -1,6 +1,8 @@
 import React from "react";
-import { View, ViewProps, StyleSheet, SafeAreaView } from "react-native";
+import { View, ViewProps, StyleSheet } from "react-native";
 import Svg, { Defs, RadialGradient, Stop, Rect } from "react-native-svg";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface GradientWrapperProps extends ViewProps {
   children: React.ReactNode;
@@ -11,11 +13,12 @@ export const GradientWrapper: React.FC<GradientWrapperProps> = ({
   style,
   ...props
 }) => {
+  const insets = useSafeAreaInsets();
+
   return (
     <View
       style={[
         styles.container,
-
         {
           margin: 0,
           padding: 0,
@@ -51,7 +54,9 @@ export const GradientWrapper: React.FC<GradientWrapperProps> = ({
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#grad)" />
       </Svg>
-      {children}
+      <View style={[styles.contentContainer, { paddingTop: insets.top }]}>
+        {children}
+      </View>
     </View>
   );
 };
@@ -60,9 +65,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: "100%",
-    height: "100%",
     position: "relative",
     margin: 0,
-    backgroundColor: "blue",
+    backgroundColor: "transparent",
+  },
+  contentContainer: {
+    flex: 1,
+    width: "100%",
   },
 });

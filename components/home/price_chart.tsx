@@ -339,11 +339,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   goldTitleTextBold: {
-    fontFamily: "Manrope-Bold",
+    fontFamily: "Manrope-ExtraBold",
     fontSize: 14,
   },
   goldTitleTextRegular: {
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
   },
 });
 

@@ -72,6 +72,7 @@ const Home = () => {
   const [userID, setUserID] = useState<string | undefined>(undefined);
   const { liveRates } = useSSE();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refresh, setRefresh] = useState(0);
 
   async function getUserID() {
     try {
@@ -91,6 +92,7 @@ const Home = () => {
   const onRefresh = () => {
     setIsRefreshing(true);
     setIsLoading(true);
+    setRefresh(refresh + 1);
     setTimeout(() => {
       setIsRefreshing(false);
       setIsLoading(false);
@@ -107,7 +109,11 @@ const Home = () => {
   return (
     <GradientWrapper>
       <View style={styles.container}>
-        <StatusBar barStyle={"light-content"} backgroundColor="transparent" />
+        <StatusBar
+          barStyle={"light-content"}
+          backgroundColor="transparent"
+          translucent
+        />
 
         <ScrollView
           style={styles.scrollView}
@@ -122,7 +128,7 @@ const Home = () => {
               marginBottom: 55,
             }}
           >
-            <LogoHeader showDates={true} />
+            <LogoHeader refresh={refresh} showDates={true} />
           </View>
           <View
             style={{
@@ -157,7 +163,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollViewContent: {
-    paddingTop: 110,
+    paddingTop: 60,
     paddingHorizontal: 25,
     paddingBottom: 320, // Adjust this value based on your BottomBanner height
   },

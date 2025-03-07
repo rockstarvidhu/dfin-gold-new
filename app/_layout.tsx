@@ -14,7 +14,6 @@ import {
   Alert,
   Vibration,
   TouchableOpacity,
-  StatusBar,
   Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -28,6 +27,7 @@ import {
 import { useFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PaperProvider } from "react-native-paper";
+import { StatusBar } from "expo-status-bar";
 
 // // Configure notification behavior--
 // Notifications.setNotificationHandler({
@@ -269,7 +269,7 @@ const Layout: React.FC = () => {
 
   return (
     <SafeAreaProvider>
-      <StatusBar backgroundColor="black" translucent={true} />
+      <StatusBar style="light" />
       <PaperProvider>
         <View style={[styles.container]} onLayout={onLayoutRootView}>
           <View style={{ flex: 1 }}>
@@ -319,7 +319,7 @@ const Layout: React.FC = () => {
         <Modal
           animationType="fade"
           visible={modalVisible}
-          //visible={true}
+          // visible={true}
           transparent={true}
           onRequestClose={() => {
             setModalVisible(!modalVisible);

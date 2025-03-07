@@ -6,15 +6,19 @@ import { AntDesign, Feather } from "@expo/vector-icons";
 import { getFormattedDateAndTime } from "@/services/getFormattedTime";
 import { DARK_RED_FONT_COLOR, PRICE_CHART_COLOR } from "@/constants";
 import { router } from "expo-router";
+import { API_URL } from "@/config";
+import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 interface HeaderProps {
   showDates?: boolean; // Optional prop to conditionally show date and time
   showSettings?: boolean; // Optional prop to conditionally show settings button
+  refresh?: number;
 }
 
 const LogoHeader: React.FC<HeaderProps> = ({
   showDates = false,
   showSettings = false,
+  refresh = 0,
 }) => {
   const [logoUri, setLogoUri] = useState<string | undefined>(undefined);
   const [companyName, setCompanyName] = useState<string | undefined>();
@@ -25,7 +29,8 @@ const LogoHeader: React.FC<HeaderProps> = ({
   const [dateTime, setDateTime] = useState(getFormattedDateAndTime());
 
   useEffect(() => {
-    loadDataFromStorage();
+    // loadDataFromStorage();
+    getUserDetail();
 
     // Set up an interval to update the time every minute
     const interval = setInterval(() => {
@@ -34,7 +39,37 @@ const LogoHeader: React.FC<HeaderProps> = ({
 
     // Cleanup the interval when the component unmounts
     return () => clearInterval(interval);
-  }, []);
+  }, [refresh]);
+
+  // Function to get user company info
+  const getUserDetail = async () => {
+    try {
+      // Get user ID from secure storage
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!userId) {
+        return;
+      }
+
+      // Make the GET request to fetch company info
+      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      setLogoUri(data?.logo);
+      setCompanyName(data?.companyName);
+    } catch (error) {
+      console.error("Error fetching company info:", error);
+    }
+  };
 
   const loadDataFromStorage = async () => {
     try {
@@ -49,7 +84,6 @@ const LogoHeader: React.FC<HeaderProps> = ({
 
   const handleSettingsPress = () => {
     setDropdownVisible(false); // Close the dropdown
-    console.log("Settings option selected");
     router.push("/root/(tabs)/settings");
     // Navigate to the settings screen or perform any action here
   };
@@ -80,7 +114,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
 
           <View style={styles.centerContainer}>
             <Image
-              source={require("../../assets/dfin-white.png")} // Local image path
+              source={{ uri: logoUri }} // Local image path
               style={styles.image} // Add the style you need for the image
               resizeMode="contain"
             />
@@ -115,7 +149,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
           {/* Centered Logo */}
           <View style={styles.centerContainer}>
             <Image
-              source={require("../../assets/dfin-white.png")} // Local image path
+              source={{ uri: logoUri }} // Local image path
               style={styles.image} // Add the style you need for the image
               resizeMode="contain"
             />
@@ -184,6 +218,7 @@ const styles = StyleSheet.create({
   image: {
     height: 93,
     width: 59,
+    // objectFit: "scale-down",
   },
   dropdownButton: {
     position: "absolute",
@@ -214,4 +249,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(LogoHeader);
+// export default memo(LogoHeader);
+export default LogoHeader;

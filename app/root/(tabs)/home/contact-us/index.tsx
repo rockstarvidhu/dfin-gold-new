@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
+  RefreshControl,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -21,6 +22,10 @@ import {
   PRICE_CHART_COLOR,
 } from "../../../../../constants";
 import { GradientWrapper } from "@/components/layout/gradient-wrapper";
+import { API_URL } from "@/config";
+import { Api } from "@/api/api";
+import Toast from "react-native-toast-message";
+import { useFocusEffect } from "expo-router";
 
 interface UserDetail {
   name: string;
@@ -42,19 +47,50 @@ interface UserDetail {
 const ContactUs = () => {
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const { height, width } = useWindowDimensions();
+  const apiService = new Api();
+
+  const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
+  const [refreshing, setRefreshing] = useState(false); // State for refresh control
 
   const handleLocationClick = () => {
     setLocationModalOpen(!locationModalOpen);
   };
 
-  const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
-
+  // Function to get user company info
   const getUserDetail = async () => {
-    const userDetailsString = await SecureStore.getItemAsync("user-data");
-    if (userDetailsString) {
-      const userData = JSON.parse(userDetailsString);
-      setUserDetail(userData);
+    try {
+      // Get user ID from secure storage
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!userId) {
+        console.log("User ID not found in secure storage");
+        return;
+      }
+
+      // Make the GET request to fetch company info
+      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("Company info data:", data);
+      setUserDetail(data);
+    } catch (error) {
+      console.error("Error fetching company info:", error);
     }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true); // Start the refreshing animation
+    await getUserDetail(); // Fetch the user details
+    setRefreshing(false); // Stop the refreshing animation
   };
 
   function extractSrcFromIframe(iframeString: string): string {
@@ -67,13 +103,23 @@ const ContactUs = () => {
     return match && match[1] ? match[1] : "";
   }
 
-  useEffect(() => {
-    getUserDetail();
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      getUserDetail();
+      return () => {
+        // Cleanup if needed
+      };
+    }, [])
+  );
 
   return (
     <GradientWrapper>
-      <ScrollView contentContainerStyle={styles.scrollViewContainer}>
+      <ScrollView
+        contentContainerStyle={styles.scrollViewContainer}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
         <LiveRate />
         <View style={styles.titleContainer}>
           <View style={styles.supportTextContainer}>
@@ -197,12 +243,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     alignItems: "center",
     paddingBottom: 50,
-    paddingTop: 140,
+    paddingTop: 90,
   },
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 30,
+    marginBottom: 20,
     marginTop: 90,
   },
   supportTextContainer: {
@@ -227,7 +273,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   webParent: {
-    // flex: 1,
     borderRadius: 13,
     overflow: "hidden",
     backgroundColor: PRICE_CHART_COLOR,
@@ -248,7 +293,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.7)",
   },
   modalView: {
-    // margin: 20,
     backgroundColor: PRICE_CHART_COLOR,
     width: "85%",
     height: "45%",
