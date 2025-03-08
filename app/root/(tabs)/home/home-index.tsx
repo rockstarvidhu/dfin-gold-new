@@ -28,6 +28,7 @@ import PriceCard from "@/components/price-card";
 import LogoHeader from "@/components/home/logo-header";
 import PullToRefreshWrapper from "@/components/layout/pull-to-refresh-wrapper";
 import { RefreshControl } from "react-native-gesture-handler";
+import { useFocusEffect } from "expo-router";
 
 /**
  * Interface for metal rates
@@ -73,6 +74,8 @@ const Home = () => {
   const { liveRates } = useSSE();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [primaryColor, setPrimaryColor] = useState<string>("");
+  const [secondaryColor, setSecondaryColor] = useState<string>("");
 
   async function getUserID() {
     try {
@@ -98,6 +101,47 @@ const Home = () => {
       setIsLoading(false);
     }, 2000);
   };
+
+  // Function to get user company info
+  const getUserDetail = async () => {
+    try {
+      // Get user ID from secure storage
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!userId) {
+        console.log("User ID not found in secure storage");
+        return;
+      }
+
+      // Make the GET request to fetch company info
+      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      await SecureStore.setItemAsync("user-data", JSON.stringify(data));
+      setPrimaryColor(data?.color?.primary);
+      setSecondaryColor(data?.color?.secondary);
+    } catch (error) {
+      console.error("Error fetching company info:", error);
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      getUserDetail();
+      return () => {
+        // Cleanup if needed
+      };
+    }, [])
+  );
 
   useEffect(() => {
     getUserID();
@@ -144,7 +188,10 @@ const Home = () => {
           {/* Add some extra content to ensure scrollability */}
         </ScrollView>
 
-        <BottomBanner />
+        <BottomBanner
+          primaryColor={primaryColor}
+          secondaryColor={secondaryColor}
+        />
 
         <Toast config={toastConfig} />
       </View>

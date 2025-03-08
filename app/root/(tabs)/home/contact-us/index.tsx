@@ -80,7 +80,7 @@ const ContactUs = () => {
       }
 
       const data = await response.json();
-      console.log("Company info data:", data);
+      await SecureStore.setItemAsync("user-data", JSON.stringify(data));
       setUserDetail(data);
     } catch (error) {
       console.error("Error fetching company info:", error);

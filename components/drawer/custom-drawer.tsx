@@ -1,5 +1,5 @@
 import { DrawerContentScrollView, DrawerItem } from "@react-navigation/drawer";
-import { Link, router } from "expo-router";
+import { Link, router, useFocusEffect } from "expo-router";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -9,13 +9,12 @@ import {
 } from "../../constants";
 import DrawerSingleItem from "./drawer-item";
 import LiveRate from "../home/logo-header";
-import NovisLogo from "../../assets/novis-logo.svg";
 import { Api } from "../../api/api";
 import * as SecureStore from "expo-secure-store";
 import { API_URL } from "../../config";
 // import { toast } from "@backpackapp-io/react-native-toast";
 import { AntDesign } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Toast from "react-native-toast-message";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
@@ -94,6 +93,44 @@ export default function CustomDrawerContent(props: any) {
       console.error("Error loading data from AsyncStorage:", error);
     }
   };
+
+  // Function to get user company info
+  const getUserDetail = async () => {
+    try {
+      // Get user ID from secure storage
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!userId) {
+        console.log("User ID not found in secure storage");
+        return;
+      }
+
+      // Make the GET request to fetch company info
+      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      await SecureStore.setItemAsync("user-data", JSON.stringify(data));
+    } catch (error) {
+      console.error("Error fetching company info:", error);
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      getUserDetail();
+      return () => {};
+    }, [])
+  );
+
   return (
     <DrawerContentScrollView {...props} style={styles.drawerContentScrollView}>
       <SafeAreaView>

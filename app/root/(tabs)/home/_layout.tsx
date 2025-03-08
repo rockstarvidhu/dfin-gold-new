@@ -6,11 +6,49 @@ import { Entypo, MaterialIcons } from "@expo/vector-icons";
 import { SSEProvider } from "../../../../context/sse-context";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
+import { API_URL } from "@/config";
 
 export const MyTabBar: React.FC<any> = ({ state, descriptors, navigation }) => {
   const [primaryColor, setPrimaryColor] = useState<string>("");
   const [secondaryColor, setSecondaryColor] = useState<string>("");
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [updateColor, setUpdateColor] = useState(false);
+  // Function to get user company info
+  const getUserDetail = async () => {
+    try {
+      // Get user ID from secure storage
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!userId) {
+        console.log("User ID not found in secure storage");
+        return;
+      }
+
+      // Make the GET request to fetch company info
+      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      await SecureStore.setItemAsync("user-data", JSON.stringify(data));
+      setPrimaryColor(data?.color?.primary);
+      setSecondaryColor(data?.color?.secondary);
+      await loadDataFromStorage();
+    } catch (error) {
+      console.error("Error fetching company info:", error);
+    }
+  };
+
+  useEffect(() => {
+    getUserDetail();
+  }, [updateColor]);
 
   useEffect(() => {
     loadDataFromStorage();
@@ -63,6 +101,7 @@ export const MyTabBar: React.FC<any> = ({ state, descriptors, navigation }) => {
             const isFocused = state.index === index;
 
             const onPress = () => {
+              setUpdateColor(!updateColor);
               const event = navigation.emit({
                 type: "tabPress",
                 target: route.key,

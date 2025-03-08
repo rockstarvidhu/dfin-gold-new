@@ -297,6 +297,45 @@ const Notifications = () => {
   useEffect(() => {
     loadDataFromStorage();
   }, []);
+  // Function to get user company info
+  const getUserDetail = async () => {
+    try {
+      // Get user ID from secure storage
+      const userId = await SecureStore.getItemAsync("user-id");
+
+      if (!userId) {
+        console.log("User ID not found in secure storage");
+        return;
+      }
+
+      // Make the GET request to fetch company info
+      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      await SecureStore.setItemAsync("user-data", JSON.stringify(data));
+      loadDataFromStorage();
+    } catch (error) {
+      console.error("Error fetching company info:", error);
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      getUserDetail();
+      return () => {
+        // Cleanup if needed
+      };
+    }, [])
+  );
 
   const handleHistoryPress = () => {
     router.push("/root/(tabs)/alert-history");

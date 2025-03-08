@@ -1,39 +1,24 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { View, Text, Animated, Easing, StyleSheet } from "react-native";
-import {
-  BANNER_CONSTANTS,
-  PRIMARY_COLOR,
-  SECONDARY_COLOR,
-} from "../../constants";
-import * as SecureStore from "expo-secure-store";
+import { BANNER_CONSTANTS } from "../../constants";
 
-const ScrollingTextBanner = () => {
+interface ScrollingTextBannerProps {
+  primaryColor: string;
+  secondaryColor: string;
+}
+
+const ScrollingTextBanner: React.FC<ScrollingTextBannerProps> = ({
+  primaryColor,
+  secondaryColor,
+}) => {
   const [containerWidth, setContainerWidth] = useState(0);
-  const [primaryColor, setPrimaryColor] = useState<string>("");
-  const [secondaryColor, setSecondaryColor] = useState<string>("");
+  const [textWidth, setTextWidth] = useState(0);
 
-  const loadDataFromStorage = async () => {
-    try {
-      // Retrieve company name and logo URI from AsyncStorage
-      const userDataString = await SecureStore.getItemAsync("user-data");
-      if (userDataString) {
-        const userData = await JSON.parse(userDataString);
-
-        setPrimaryColor(userData?.color?.primary);
-        setSecondaryColor(userData?.color?.secondary);
-      }
-    } catch (error) {
-      console.error("Error loading data from AsyncStorage:", error);
-    }
-  };
+  const translationX = useRef(new Animated.Value(containerWidth)).current;
 
   const handleContainerLayout = useCallback((event) => {
     setContainerWidth(event.nativeEvent.layout.width);
   }, []);
-
-  const translationX = useRef(new Animated.Value(containerWidth)).current;
-
-  const [textWidth, setTextWidth] = useState(0);
 
   const handleTextLayout = useCallback((event) => {
     setTextWidth(event.nativeEvent.layout.width);
@@ -56,11 +41,6 @@ const ScrollingTextBanner = () => {
       animateScroll();
     }
   }, [translationX, textWidth, containerWidth]);
-
-  useEffect(() => {
-    // Load data from AsyncStorage when the component mounts
-    loadDataFromStorage();
-  }, []);
 
   return (
     <View
@@ -91,19 +71,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "column",
     height: "4%",
-    // flex: 1,
     width: "110%",
     justifyContent: "center",
     alignItems: "center",
-    // backgroundColor: PRIMARY_COLOR,
-
     position: "absolute",
     bottom: 4,
   },
 
   text: {
     fontFamily: "Nunito-Bold",
-    // color: SECONDARY_COLOR,
     fontSize: 12,
     textTransform: "uppercase",
   },
