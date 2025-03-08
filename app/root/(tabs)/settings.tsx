@@ -238,12 +238,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 10,
-    marginTop: 10,
+    marginTop: 25,
     justifyContent: "center", // Centers the title
   },
   backButton: {
     position: "absolute",
-    left: 5, // Ensure the back button stays to the left
+    left: -4, // Ensure the back button stays to the left
   },
   titleTextBox: {
     flex: 1,

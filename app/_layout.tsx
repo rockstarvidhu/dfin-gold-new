@@ -312,8 +312,12 @@ const Layout: React.FC = () => {
       </PaperProvider>
 
       {/* Notification Modal */}
+
       <View
-        style={styles.modalContainer}
+        style={[
+          styles.modalContainer,
+          modalVisible && styles.modalOverlay, // Apply the overlay style only if `open` is true
+        ]}
         pointerEvents={modalVisible ? "auto" : "none"}
       >
         <Modal
@@ -323,6 +327,10 @@ const Layout: React.FC = () => {
           transparent={true}
           onRequestClose={() => {
             setModalVisible(!modalVisible);
+          }}
+          style={{
+            // backgroundColor : "#000000",
+            backgroundColor: "rgba(0, 0, 0, 0.7)",
           }}
         >
           <View style={styles.modalView}>
@@ -394,12 +402,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     zIndex: 9999,
+    // backgroundColor: "rgba(0, 0, 0, 0.7)",
+  },
+  modalOverlay: {
+    backgroundColor: "rgba(0, 0, 0, 0.7)", // Dark overlay
   },
   modalView: {
     backgroundColor: PRICE_CHART_COLOR,
     width: "85%",
-    height: 166,
-    borderRadius: 20,
+    height: 180,
+    borderRadius: 10,
     // borderWidth: 1,
     borderColor: CARD_BORDER_COLOR,
     padding: 35,

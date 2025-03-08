@@ -70,10 +70,10 @@ const ConfirmModal = ({ visible, onConfirm, onCancel, description }: Props) => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.button, { backgroundColor: primaryColor }]}
+              style={[styles.button, { backgroundColor: "#C62127" }]}
               onPress={onConfirm}
             >
-              <Text style={[styles.buttonText, { color: secondaryColor }]}>
+              <Text style={[styles.buttonText, { color: "#FFFFFF" }]}>
                 Confirm
               </Text>
             </TouchableOpacity>

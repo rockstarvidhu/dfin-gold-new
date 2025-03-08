@@ -35,8 +35,9 @@ import { RateAlertShimmer } from "@/components/home/custom-home-loader";
 import { GradientWrapper } from "@/components/layout/gradient-wrapper";
 import LogoHeader from "../../../../components/home/logo-header";
 import { RateAlertLoader } from "@/components/home/custom-loader";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import RateLimitModal from "@/components/home/rate-limit-modal";
+import CustomDropdown from "@/components/home/custom-dropdown";
 
 interface Alert {
   _id: string;
@@ -124,11 +125,20 @@ const Notifications = () => {
     }
   };
 
-  // Add useEffect to fetch initial data
-  useEffect(() => {
-    fetchAlerts(1);
-  }, []);
+  // Replace the existing useEffect with useFocusEffect
+  useFocusEffect(
+    useCallback(() => {
+      // Reset page to 1 and fetch alerts when screen comes into focus
+      setPage(1);
+      fetchAlerts(1, true);
 
+      // Return a cleanup function that closes the dropdown when screen loses focus
+      return () => {
+        // Close the dropdown when navigating away from the screen
+        setOpen(false);
+      };
+    }, [])
+  );
   // Handle refresh
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
@@ -319,6 +329,10 @@ const Notifications = () => {
       </GradientWrapper>
     );
   }
+  const handleSettingsPress = () => {
+    router.push("/root/(tabs)/settings");
+    // Navigate to the settings screen or perform any action here
+  };
 
   return (
     <GradientWrapper>
@@ -347,13 +361,25 @@ const Notifications = () => {
               marginBottom: 90,
             }}
           >
-            <LogoHeader showSettings={true} />
+            <LogoHeader showSettings={false} />
           </View>
-          <Text style={styles.rateAlertText}>
-            {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
-          </Text>
 
-          <DropDownPicker
+          {/* <Text style={styles.rateAlertText}>
+            {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
+          </Text> */}
+          <View style={styles.rowContainer}>
+            <Text style={styles.rateAlertText}>
+              {RATE_ALERT_CONSTANTS.RATE_ALERT_TITLE}
+            </Text>
+            <TouchableOpacity
+              style={styles.settingsIcon}
+              onPress={handleSettingsPress}
+            >
+              <Ionicons name="settings-outline" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* <DropDownPicker
             open={open}
             value={priceType || initialValue}
             items={items}
@@ -382,7 +408,16 @@ const Notifications = () => {
                 color={DARK_RED_FONT_COLOR}
               />
             )}
+          /> */}
+          <CustomDropdown
+            items={items}
+            value={priceType}
+            onSelect={(value) => setPriceType(value)}
+            placeholder="Select a price type"
+            dropdownStyle={styles.dropDownStyle}
+            textStyle={styles.dropDownTextStyle}
           />
+
           {liveRates && priceType !== null && liveRates[priceType]?.bid ? (
             <Text style={styles.dropDownTextCurrentStyle}>
               {RATE_ALERT_CONSTANTS.CURRENT_RATE_TITLE}: ${" "}
@@ -492,6 +527,25 @@ const styles = StyleSheet.create({
   container: {
     padding: 0,
     flex: 1,
+  },
+  rowContainer: {
+    flexDirection: "row", // Arrange items in a row
+    alignItems: "center", // Center items vertically
+    justifyContent: "center", // Center the text horizontally
+    // paddingHorizontal: 20, // Add horizontal padding
+    // marginTop: 20, // Add some margin at the top
+    position: "relative", // Allow absolute positioning for the icon
+  },
+  // rateAlertText: {
+  //   color: "#FFFFFF",
+  //   fontFamily: "Manrope-ExtraBold",
+  //   fontSize: 17,
+  //   textAlign: "center", // Center the text horizontally
+  // },
+  settingsIcon: {
+    top: 1,
+    position: "absolute", // Position the icon absolutely
+    right: 4, // Align the icon to the right end
   },
   scrollContent: {
     paddingBottom: 40,
