@@ -14,10 +14,10 @@ import {
   MetalRates,
 } from "../../app/root/(tabs)/home/home-index";
 import PriceChartLoader from "./price-chart-loader";
-import { CustomRectangleLoader } from "./custom-loader";
 
 // Define a type for the keys of MetalRates
 type MetalRatesKeys = keyof MetalRates;
+
 export interface PriceChartProps {
   rates: MetalRates;
   loading: boolean;
@@ -25,7 +25,6 @@ export interface PriceChartProps {
 
 const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
   const [isLoading, setIsLoading] = React.useState(true);
-
   const [previousRates, setPreviousRates] = useState<MetalRates | undefined>(
     undefined
   );
@@ -73,7 +72,6 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
       askIncreased: false,
       askDecreased: false,
     },
-
     silverOuncePriceUsd: {
       bidIncreased: false,
       bidDecreased: false,
@@ -89,7 +87,6 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
   }, [rates]);
 
   useEffect(() => {
-    // Check if there are previous rates to compare
     if (rates && previousRates) {
       try {
         const newPriceChanges: {
@@ -101,14 +98,12 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
           };
         } = {};
 
-        // Iterate over the keys of the rates object
         Object.keys(rates).forEach((key) => {
           const typedKey = key as keyof MetalRates;
           if (rates[typedKey] && previousRates[typedKey]) {
             const rate = rates[typedKey];
             const previousRate = previousRates[typedKey];
 
-            // Compare bid and ask prices
             newPriceChanges[typedKey] = {
               bidIncreased: rate.bid > previousRate.bid,
               bidDecreased: rate.bid < previousRate.bid,
@@ -118,13 +113,11 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
           }
         });
 
-        // Set the new price changes state
         setPriceChanges((prevState) => ({
           ...prevState,
           ...newPriceChanges,
         }));
 
-        // Set the current rates as previousRates for the next comparison
         setPreviousRates(rates);
 
         const resetTimeout = setTimeout(() => {
@@ -149,7 +142,6 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
           });
         }, 2500);
 
-        // Clear the timeout when the component is unmounted or when rates change
         return () => clearTimeout(resetTimeout);
       } catch (e) {
         console.log(e, "error");
@@ -173,66 +165,62 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
     (theta) => theta !== "ouncePriceUsd"
   );
 
-  // Helper function to get color for price change
   const getPriceChangeColor = (isIncreased: boolean, isDecreased: boolean) => {
-    if (isIncreased) return PRICE_UP_COLOR; // Green for increase
-    if (isDecreased) return PRICE_DOWN_COLOR; // Red for decrease
-    return "black"; // Default color
+    if (isIncreased) return PRICE_UP_COLOR;
+    if (isDecreased) return PRICE_DOWN_COLOR;
+    return "#4D4D4D";
   };
 
   return filteredThetaKeys?.length > 0 ? (
     <View style={styles.container}>
+      {/* Header Row */}
       <View style={styles.singleLineFirst}>
-        <View style={styles.metalColumn}>
+        <View style={styles.column}>
           <Text style={[styles.goldTitleText, styles.goldTitleTextBold]}>
             METAL
           </Text>
         </View>
         <View style={styles.verticalLine} />
-        <View style={styles.bidContainer}>
+        <View style={styles.column}>
           <Text style={[styles.goldTitleText, styles.goldTitleTextBold]}>
-            BID(AED)
+            BID (AED)
           </Text>
         </View>
         <View style={styles.verticalLine} />
-        <View style={styles.askContainer}>
+        <View style={styles.column}>
           <Text style={[styles.goldTitleText, styles.goldTitleTextBold]}>
-            ASK(AED)
+            ASK (AED)
           </Text>
         </View>
       </View>
+
+      {/* Data Rows */}
       {filteredThetaKeys.slice(0, 5).map((theta, index) => (
         <View key={index} style={styles.singleLine}>
-          <View style={styles.metalColumn}>
-            <Text style={[styles.goldTitleText, styles.goldTitleTextRegular]}>
-              {theta == "gramPrice"
-                ? "GRAM"
-                : theta == "ttbPrice"
-                ? "TTB"
-                : theta == "nineNineFive"
-                ? "995"
-                : theta == "tripleNinePointFive"
-                ? "999.5"
-                : "GRAM"}
-            </Text>
-            <Text style={[styles.goldTitleText, styles.subTitleText]}>
-              {theta == "gramPrice"
-                ? " 24k"
-                : theta == "ttbPrice"
-                ? ""
-                : theta == "nineNineFive"
-                ? ""
-                : theta == "tripleNinePointFive"
-                ? ""
-                : "22K"}
+          <View style={styles.column}>
+            <Text style={styles.goldTitleText}>
+              {theta === "gramPrice" || theta === "gramNineOneSix" ? (
+                <>
+                  GRAM <Text style={styles.subTitleText}>24K</Text>
+                </>
+              ) : theta === "ttbPrice" ? (
+                "TTB"
+              ) : theta === "nineNineFive" ? (
+                "995"
+              ) : theta === "tripleNinePointFive" ? (
+                "999.5"
+              ) : (
+                <>
+                  GRAM <Text style={styles.subTitleText}>22K</Text>
+                </>
+              )}
             </Text>
           </View>
           <View style={styles.verticalLine} />
-          <View style={styles.bidContainer}>
+          <View style={styles.column}>
             <Text
               style={[
                 styles.goldTitleText,
-                styles.goldTitleTextRegular,
                 {
                   color: getPriceChangeColor(
                     priceChanges[theta]?.bidIncreased ?? false,
@@ -240,16 +228,18 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
                   ),
                 },
               ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8} // Minimum font size scale
             >
               {rates[theta].bid}
             </Text>
           </View>
           <View style={styles.verticalLine} />
-          <View style={styles.askContainer}>
+          <View style={styles.column}>
             <Text
               style={[
                 styles.goldTitleText,
-                styles.goldTitleTextRegular,
                 {
                   color: getPriceChangeColor(
                     priceChanges[theta]?.askIncreased ?? false,
@@ -257,6 +247,9 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
                   ),
                 },
               ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8} // Minimum font size scale
             >
               {rates[theta].ask}
             </Text>
@@ -275,7 +268,6 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     minHeight: "35%",
     marginTop: 20,
-    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
     paddingVertical: 20,
   },
   singleLineFirst: {
@@ -283,12 +275,9 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     backgroundColor: YELLOW_COLOR,
     height: "20%",
-    // borderWidth: 0.4,
-    // borderColor: CARD_BORDER_COLOR,
     maxHeight: 54,
     borderRadius: 13,
     alignItems: "center",
-    paddingLeft: 40,
     marginBottom: 9,
   },
   singleLine: {
@@ -296,56 +285,37 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     backgroundColor: PRICE_CHART_COLOR,
     height: "20%",
-    // borderWidth: 0.4,
-    // borderColor: CARD_BORDER_COLOR,
     maxHeight: 51,
     borderRadius: 13,
     alignItems: "center",
-    paddingLeft: 40,
     marginBottom: 2,
   },
-  metalColumn: {
-    flex: 0.6,
-    flexDirection: "row",
-    // justifyContent: "center",
-    // alignItems: "center",
-    //flex: 1
+  column: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   verticalLine: {
     width: 1,
     height: "80%",
     backgroundColor: YELLOW_BORDER_COLOR,
-    marginHorizontal: 10,
   },
   goldTitleText: {
-    color: PRIMARY_FONT_COLOR,
-    fontSize: 14,
+    color: "#4D4D4D", // Updated font color
+    fontSize: 15,
     fontFamily: "Manrope-Bold",
     textTransform: "uppercase",
   },
   subTitleText: {
-    color: PRIMARY_FONT_COLOR,
+    color: "#4D4D4D", // Updated font color
     fontSize: 10,
     fontFamily: "Manrope-Medium",
     textTransform: "uppercase",
-    alignSelf: "flex-end",
-    marginBottom: 2,
-    marginLeft: 2,
-  },
-  bidContainer: {
-    flex: 1,
-    alignItems: "center",
-  },
-  askContainer: {
-    flex: 1,
-    alignItems: "center",
   },
   goldTitleTextBold: {
     fontFamily: "Manrope-ExtraBold",
     fontSize: 14,
-  },
-  goldTitleTextRegular: {
-    fontFamily: "Manrope-Bold",
+    color: "#4D4D4D", // Updated font color
   },
 });
 
