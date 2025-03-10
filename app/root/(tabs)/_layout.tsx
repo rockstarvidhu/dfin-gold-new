@@ -1,5 +1,7 @@
 import { Drawer } from "expo-router/drawer";
-import CustomDrawerContent from "../../../components/drawer/custom-drawer";
+import CustomDrawerContent, {
+  CustomDrawerContentRef,
+} from "../../../components/drawer/custom-drawer";
 import {
   Alert,
   Modal,
@@ -8,17 +10,31 @@ import {
   Text,
   StyleSheet,
 } from "react-native";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { CARD_BORDER_COLOR, PRIMARY_BACKGROUND_COLOR } from "@/constants";
 
 export default function Layout() {
   const [modalVisible, setModalVisible] = useState(true);
   const [notification, setNotification] = useState(null);
+  const drawerContentRef = useRef<CustomDrawerContentRef>(null);
+
   return (
     <Drawer
       drawerContent={(props) => {
-        return <CustomDrawerContent {...props} />;
+        return <CustomDrawerContent {...props} ref={drawerContentRef} />;
+      }}
+      screenListeners={{
+        state: (e) => {
+          // Call getUserDetail when drawer state changes
+          // Check if drawer is open
+          if (e.data.state && e.data.state.index === 1) {
+            console.log("Drawer is open - calling getUserDetail");
+            if (drawerContentRef.current) {
+              drawerContentRef.current.getUserDetail();
+            }
+          }
+        },
       }}
       screenOptions={{
         headerShown: false,

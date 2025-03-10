@@ -14,227 +14,257 @@ import * as SecureStore from "expo-secure-store";
 import { API_URL } from "../../config";
 // import { toast } from "@backpackapp-io/react-native-toast";
 import { AntDesign } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import React, {
+  useEffect,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import Toast from "react-native-toast-message";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
-export default function CustomDrawerContent(props: any) {
-  // Create a new instance of the Api service
-  const apiService = new Api();
+// Define the ref interface
+export interface CustomDrawerContentRef {
+  getUserDetail: () => Promise<void>;
+}
 
-  // Define the logout function
-  const logout = async () => {
-    // Retrieve the device ID from secure storage
-    const deviceId: any = await SecureStore.getItemAsync("device-id");
+const CustomDrawerContent = forwardRef<CustomDrawerContentRef, any>(
+  (props, ref) => {
+    // Create a new instance of the Api service
+    const apiService = new Api();
 
-    // Prepare the payload for the logout request
-    const payload = {
-      deviceId: deviceId,
+    // Define the logout function
+    const logout = async () => {
+      // Retrieve the device ID from secure storage
+      const deviceId: any = await SecureStore.getItemAsync("device-id");
+
+      // Prepare the payload for the logout request
+      const payload = {
+        deviceId: deviceId,
+      };
+
+      try {
+        // Make the logout request to the API
+        const data: any = await apiService.auth.authControllerLogoutMobile(
+          payload,
+          {
+            baseUrl: API_URL,
+            format: "json",
+          }
+        );
+
+        // If the logout was successful (status 200)
+        if (data?.status == 200) {
+          // Remove the user ID and user data from secure storage
+          await SecureStore.deleteItemAsync("user-id");
+          await SecureStore.deleteItemAsync("user-data");
+
+          // Show a success toast message after a delay
+          setTimeout(() => {
+            Toast.show({
+              type: "success",
+              text1: "Logout successful.",
+              text2: "See you soon!",
+            });
+          }, 500);
+
+          // Redirect the user to the login page
+          router.replace("/login");
+        }
+      } catch (error) {
+        Toast.show({
+          type: "error",
+          text1: "Logout failed.",
+          text2: "Please try again.",
+        });
+        // Handle any errors that occurred during the API request
+        console.error("API request failed:", error);
+      }
     };
 
-    try {
-      // Make the logout request to the API
-      const data: any = await apiService.auth.authControllerLogoutMobile(
-        payload,
-        {
-          baseUrl: API_URL,
-          format: "json",
+    const [primaryColor, setPrimaryColor] = useState<string>("");
+    const [secondaryColor, setSecondaryColor] = useState<string>("");
+
+    useEffect(() => {
+      // Load data from AsyncStorage when the component mounts
+      loadDataFromStorage();
+    }, []);
+
+    const loadDataFromStorage = async () => {
+      try {
+        // Retrieve company name and logo URI from AsyncStorage
+        const userDataString = await SecureStore.getItemAsync("user-data");
+        if (userDataString) {
+          const userData = await JSON.parse(userDataString);
+
+          setPrimaryColor(userData?.color?.primary);
+          setSecondaryColor(userData?.color?.secondary);
         }
-      );
-
-      // If the logout was successful (status 200)
-      if (data?.status == 200) {
-        // Remove the user ID and user data from secure storage
-        await SecureStore.deleteItemAsync("user-id");
-        await SecureStore.deleteItemAsync("user-data");
-
-        // Show a success toast message after a delay
-        setTimeout(() => {
-          Toast.show({
-            type: "success",
-            text1: "Logout successful.",
-            text2: "See you soon!",
-          });
-        }, 500);
-
-        // Redirect the user to the login page
-        router.replace("/login");
+      } catch (error) {
+        console.error("Error loading data from AsyncStorage:", error);
       }
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: "Logout failed.",
-        text2: "Please try again.",
-      });
-      // Handle any errors that occurred during the API request
-      console.error("API request failed:", error);
-    }
-  };
+    };
 
-  const [primaryColor, setPrimaryColor] = useState<string>("");
-  const [secondaryColor, setSecondaryColor] = useState<string>("");
+    // Function to get user company info
+    const getUserDetail = async () => {
+      console.log("getUserDetail called");
+      try {
+        // Get user ID from secure storage
+        const userId = await SecureStore.getItemAsync("user-id");
 
-  useEffect(() => {
-    // Load data from AsyncStorage when the component mounts
-    loadDataFromStorage();
-  }, []);
+        if (!userId) {
+          console.log("User ID not found in secure storage");
+          return;
+        }
 
-  const loadDataFromStorage = async () => {
-    try {
-      // Retrieve company name and logo URI from AsyncStorage
-      const userDataString = await SecureStore.getItemAsync("user-data");
-      if (userDataString) {
-        const userData = await JSON.parse(userDataString);
+        // Make the GET request to fetch company info
+        const response = await fetch(
+          `${API_URL}/users/company-info/${userId}`,
+          {
+            method: "GET",
+            headers: {
+              accept: "application/json",
+            },
+          }
+        );
 
-        setPrimaryColor(userData?.color?.primary);
-        setSecondaryColor(userData?.color?.secondary);
+        if (!response.ok) {
+          throw new Error(`API request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Company info fetched successfully");
+        await SecureStore.setItemAsync("user-data", JSON.stringify(data));
+      } catch (error) {
+        console.error("Error fetching company info:", error);
       }
-    } catch (error) {
-      console.error("Error loading data from AsyncStorage:", error);
-    }
-  };
+    };
 
-  // Function to get user company info
-  const getUserDetail = async () => {
-    try {
-      // Get user ID from secure storage
-      const userId = await SecureStore.getItemAsync("user-id");
+    // Expose the getUserDetail function to the parent component via ref
+    useImperativeHandle(ref, () => ({
+      getUserDetail,
+    }));
 
-      if (!userId) {
-        console.log("User ID not found in secure storage");
-        return;
-      }
+    useFocusEffect(
+      React.useCallback(() => {
+        getUserDetail();
+        return () => {};
+      }, [])
+    );
 
-      // Make the GET request to fetch company info
-      const response = await fetch(`${API_URL}/users/company-info/${userId}`, {
-        method: "GET",
-        headers: {
-          accept: "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`API request failed with status ${response.status}`);
-      }
-
-      const data = await response.json();
-      await SecureStore.setItemAsync("user-data", JSON.stringify(data));
-    } catch (error) {
-      console.error("Error fetching company info:", error);
-    }
-  };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      getUserDetail();
-      return () => {};
-    }, [])
-  );
-
-  return (
-    <DrawerContentScrollView {...props} style={styles.drawerContentScrollView}>
-      <SafeAreaView>
-        <View style={styles.safeAreaView}>
-          <LiveRate />
-          {/* <NovisLogo height={40} width={77} />
+    return (
+      <DrawerContentScrollView
+        {...props}
+        style={styles.drawerContentScrollView}
+      >
+        <SafeAreaView>
+          <View style={styles.safeAreaView}>
+            <LiveRate />
+            {/* <NovisLogo height={40} width={77} />
           <Text style={styles.liveRateHeaderText}>Novis Fintech FZC</Text> */}
-        </View>
-        <View style={styles.viewSpaceBetween}>
-          <View>
-            <Link
-              href={"/root/home/home-index"}
-              style={styles.linkStyle}
-              onPress={() => props.navigation.closeDrawer()}
-            >
-              <DrawerSingleItem title={"Live Rates"} iconName={"bar-graph"} />
-            </Link>
-
-            <View style={styles.borderLine}></View>
-            <Link
-              style={styles.linkStyle}
-              href={"/root/home/rate-alert"}
-              onPress={() => props.navigation.closeDrawer()}
-            >
-              <DrawerSingleItem title={"Rate Alert"} iconName={"sound"} />
-            </Link>
-            <View style={[styles.borderLine]}></View>
-            <Link
-              style={styles.linkStyle}
-              href={"/root/notifications"}
-              onPress={() => props.navigation.closeDrawer()}
-            >
-              <DrawerSingleItem
-                title={"Notification"}
-                iconName={"notification"}
-              />
-            </Link>
-            <View style={styles.borderLine}></View>
-            <Link
-              style={styles.linkStyle}
-              href={"/root/news"}
-              // href={"/root/news"}
-              onPress={() => {
-                props.navigation.navigate("news");
-                props.navigation.closeDrawer();
-              }}
-            >
-              <DrawerSingleItem title={"News"} iconName={"news"} />
-            </Link>
-            <View style={[styles.borderLine]}></View>
-
-            <Link
-              style={styles.linkStyle}
-              href={"/root/bank-details"}
-              onPress={() => props.navigation.closeDrawer()}
-            >
-              <DrawerSingleItem title={"Bank Details"} iconName={"open-book"} />
-            </Link>
-
-            <View style={[styles.borderLine]}></View>
-            <Link
-              style={styles.linkStyle}
-              href={"/root/home/contact-us"}
-              onPress={() => props.navigation.closeDrawer()}
-            >
-              <DrawerSingleItem title={"Contact Us"} iconName={"users"} />
-            </Link>
-            <View style={[styles.borderLine]}></View>
-            <Link
-              style={styles.linkStyle}
-              href={"/root/about-us"}
-              onPress={() => props.navigation.closeDrawer()}
-            >
-              <DrawerSingleItem
-                title={"About Us"}
-                iconName={"info-with-circle"}
-              />
-            </Link>
-
-            <View style={[styles.borderLine]}></View>
-            <TouchableOpacity
-              style={[
-                styles.setAlertBtn,
-                {
-                  backgroundColor: primaryColor,
-                  marginBottom: 10,
-                },
-              ]}
-              onPress={() => {
-                logout();
-              }}
-            >
-              <Text style={[styles.setAlertBtnText, { color: secondaryColor }]}>
-                Logout
-              </Text>
-              <MaterialIcons name="logout" size={18} color={secondaryColor} />
-              {/* <AntDesign name="logout" size={18} color={secondaryColor} /> */}
-            </TouchableOpacity>
           </View>
-        </View>
-      </SafeAreaView>
-    </DrawerContentScrollView>
-  );
-}
+          <View style={styles.viewSpaceBetween}>
+            <View>
+              <Link
+                href={"/root/home/home-index"}
+                style={styles.linkStyle}
+                onPress={() => props.navigation.closeDrawer()}
+              >
+                <DrawerSingleItem title={"Live Rates"} iconName={"bar-graph"} />
+              </Link>
+
+              <View style={styles.borderLine}></View>
+              <Link
+                style={styles.linkStyle}
+                href={"/root/home/rate-alert"}
+                onPress={() => props.navigation.closeDrawer()}
+              >
+                <DrawerSingleItem title={"Rate Alert"} iconName={"sound"} />
+              </Link>
+              <View style={[styles.borderLine]}></View>
+              <Link
+                style={styles.linkStyle}
+                href={"/root/notifications"}
+                onPress={() => props.navigation.closeDrawer()}
+              >
+                <DrawerSingleItem
+                  title={"Notification"}
+                  iconName={"notification"}
+                />
+              </Link>
+              <View style={styles.borderLine}></View>
+              <Link
+                style={styles.linkStyle}
+                href={"/root/news"}
+                // href={"/root/news"}
+                onPress={() => {
+                  props.navigation.navigate("news");
+                  props.navigation.closeDrawer();
+                }}
+              >
+                <DrawerSingleItem title={"News"} iconName={"news"} />
+              </Link>
+              <View style={[styles.borderLine]}></View>
+
+              <Link
+                style={styles.linkStyle}
+                href={"/root/bank-details"}
+                onPress={() => props.navigation.closeDrawer()}
+              >
+                <DrawerSingleItem
+                  title={"Bank Details"}
+                  iconName={"open-book"}
+                />
+              </Link>
+
+              <View style={[styles.borderLine]}></View>
+              <Link
+                style={styles.linkStyle}
+                href={"/root/home/contact-us"}
+                onPress={() => props.navigation.closeDrawer()}
+              >
+                <DrawerSingleItem title={"Contact Us"} iconName={"users"} />
+              </Link>
+              <View style={[styles.borderLine]}></View>
+              <Link
+                style={styles.linkStyle}
+                href={"/root/about-us"}
+                onPress={() => props.navigation.closeDrawer()}
+              >
+                <DrawerSingleItem
+                  title={"About Us"}
+                  iconName={"info-with-circle"}
+                />
+              </Link>
+
+              <View style={[styles.borderLine]}></View>
+              <TouchableOpacity
+                style={[
+                  styles.setAlertBtn,
+                  {
+                    backgroundColor: primaryColor,
+                    marginBottom: 10,
+                  },
+                ]}
+                onPress={() => {
+                  logout();
+                }}
+              >
+                <Text
+                  style={[styles.setAlertBtnText, { color: secondaryColor }]}
+                >
+                  Logout
+                </Text>
+                <MaterialIcons name="logout" size={18} color={secondaryColor} />
+                {/* <AntDesign name="logout" size={18} color={secondaryColor} /> */}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </SafeAreaView>
+      </DrawerContentScrollView>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   drawerContentScrollView: {
@@ -340,3 +370,5 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
 });
+
+export default CustomDrawerContent;

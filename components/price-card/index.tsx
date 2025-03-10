@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, ImageBackground } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -18,86 +18,91 @@ interface PriceCardProps {
 }
 
 const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
-  let ouncePriceUSD = rates?.ouncePriceUsd;
-  const [previousRates, setPreviousRates] = useState<MetalRates | undefined>(
-    undefined
-  );
-  const [bidPriceIncreased, setBidPriceIncreased] = useState(false);
-  const [bidPriceDecreased, setBidPriceDecreased] = useState(false);
+  const [displayedRates, setDisplayedRates] = useState<MetalRates | null>(null); // State for UI updates
+  const liveRatesRef = useRef<MetalRates | null>(null); // Ref to store live data
+  const [priceChanges, setPriceChanges] = useState({
+    bidPriceIncreased: false,
+    bidPriceDecreased: false,
+    askPriceIncreased: false,
+    askPriceDecreased: false,
+    silverBidPriceIncreased: false,
+    silverBidPriceDecreased: false,
+    silverAskPriceIncreased: false,
+    silverAskPriceDecreased: false,
+  });
 
-  const [silverBidPriceIncreased, setSilverBidPriceIncreased] = useState(false);
-  const [silverBidPriceDecreased, setSilverBidPriceDecreased] = useState(false);
+  const resetTimeoutRef = useRef<NodeJS.Timeout | null>(null); // Ref to manage the timeout
 
-  const [silverAskPriceIncreased, setSilverAskPriceIncreased] = useState(false);
-  const [silverAskPriceDecreased, setSilverAskPriceDecreased] = useState(false);
-
-  const [askPriceIncreased, setAskPriceIncreased] = useState(false);
-  const [askPriceDecreased, setAskPriceDecreased] = useState(false);
-
+  // Update the ref with the latest rates
   useEffect(() => {
-    // Check if there are previous rates to compare
-    if (
-      rates &&
-      previousRates?.hasOwnProperty("ouncePriceUsd") &&
-      previousRates?.hasOwnProperty("silverOuncePriceUsd")
-    ) {
-      try {
-        // Compare the current rates with the previous rates
-        const hasBidPriceIncreased =
-          rates?.ouncePriceUsd?.bid > previousRates?.ouncePriceUsd.bid;
-        const hasBidPriceDecreased =
-          rates?.ouncePriceUsd?.bid < previousRates?.ouncePriceUsd?.bid;
-        const hasAskPriceIncreased =
-          rates.ouncePriceUsd.ask > previousRates?.ouncePriceUsd.ask;
-        const hasAskPriceDecreased =
-          rates.ouncePriceUsd.ask < previousRates?.ouncePriceUsd.ask;
-
-        // Update state based on changes
-        setBidPriceIncreased(hasBidPriceIncreased);
-        setBidPriceDecreased(hasBidPriceDecreased);
-        setAskPriceIncreased(hasAskPriceIncreased);
-        setAskPriceDecreased(hasAskPriceDecreased);
-
-        const hasSilverBidPriceIncreased =
-          rates.silverOuncePriceUsd.bid >
-          previousRates?.silverOuncePriceUsd.bid;
-        const hasSilverBidPriceDecreased =
-          rates.silverOuncePriceUsd.bid <
-          previousRates?.silverOuncePriceUsd.bid;
-        const hasSilverAskPriceIncreased =
-          rates.silverOuncePriceUsd.ask >
-          previousRates?.silverOuncePriceUsd.ask;
-        const hasSilverAskPriceDecreased =
-          rates.silverOuncePriceUsd.ask <
-          previousRates?.silverOuncePriceUsd.ask;
-
-        // Update state based on changes
-        setSilverBidPriceIncreased(hasSilverBidPriceIncreased);
-        setSilverBidPriceDecreased(hasSilverBidPriceDecreased);
-        setSilverAskPriceIncreased(hasSilverAskPriceIncreased);
-        setSilverAskPriceDecreased(hasSilverAskPriceDecreased);
-
-        // Set the current rates as previousRates for the next comparison
-        setPreviousRates(rates);
-
-        const resetTimeout = setTimeout(() => {
-          setBidPriceIncreased(false);
-          setBidPriceDecreased(false);
-          setAskPriceIncreased(false);
-          setAskPriceDecreased(false);
-        }, 2500);
-
-        // Clear the timeout when the component is unmounted or when rates change
-        return () => clearTimeout(resetTimeout);
-      } catch (e) {
-        console.log(e, "errro");
-      }
-    } else {
-      if (rates) {
-        setPreviousRates(rates);
-      }
+    if (rates) {
+      liveRatesRef.current = rates;
     }
   }, [rates]);
+
+  // Throttle UI updates (e.g., update every 100ms)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (liveRatesRef.current) {
+        const newRates = liveRatesRef.current;
+
+        // Compare new rates with displayed rates to detect changes
+        if (displayedRates) {
+          setPriceChanges({
+            bidPriceIncreased:
+              newRates.ouncePriceUsd?.bid > displayedRates.ouncePriceUsd?.bid,
+            bidPriceDecreased:
+              newRates.ouncePriceUsd?.bid < displayedRates.ouncePriceUsd?.bid,
+            askPriceIncreased:
+              newRates.ouncePriceUsd?.ask > displayedRates.ouncePriceUsd?.ask,
+            askPriceDecreased:
+              newRates.ouncePriceUsd?.ask < displayedRates.ouncePriceUsd?.ask,
+            silverBidPriceIncreased:
+              newRates.silverOuncePriceUsd?.bid >
+              displayedRates.silverOuncePriceUsd?.bid,
+            silverBidPriceDecreased:
+              newRates.silverOuncePriceUsd?.bid <
+              displayedRates.silverOuncePriceUsd?.bid,
+            silverAskPriceIncreased:
+              newRates.silverOuncePriceUsd?.ask >
+              displayedRates.silverOuncePriceUsd?.ask,
+            silverAskPriceDecreased:
+              newRates.silverOuncePriceUsd?.ask <
+              displayedRates.silverOuncePriceUsd?.ask,
+          });
+
+          // Clear any existing timeout before setting a new one
+          if (resetTimeoutRef.current) {
+            clearTimeout(resetTimeoutRef.current);
+          }
+
+          // Reset price change indicators after 3.5 seconds
+          resetTimeoutRef.current = setTimeout(() => {
+            setPriceChanges({
+              bidPriceIncreased: false,
+              bidPriceDecreased: false,
+              askPriceIncreased: false,
+              askPriceDecreased: false,
+              silverBidPriceIncreased: false,
+              silverBidPriceDecreased: false,
+              silverAskPriceIncreased: false,
+              silverAskPriceDecreased: false,
+            });
+          }, 3500);
+        }
+
+        // Update the displayed rates
+        setDisplayedRates(newRates);
+      }
+    }, 100); // Adjust the interval as needed (e.g., 100ms)
+
+    return () => {
+      clearInterval(interval); // Clean up the interval on unmount
+      if (resetTimeoutRef.current) {
+        clearTimeout(resetTimeoutRef.current); // Clean up the timeout on unmount
+      }
+    };
+  }, [displayedRates]);
 
   return (
     <View>
@@ -156,8 +161,12 @@ const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
                 <View
                   style={[
                     styles.priceBg,
-                    !loading && bidPriceIncreased && styles.priceUpBg,
-                    !loading && bidPriceDecreased && styles.priceDownBg,
+                    !loading &&
+                      priceChanges?.bidPriceIncreased &&
+                      styles.priceUpBg,
+                    !loading &&
+                      priceChanges?.bidPriceDecreased &&
+                      styles.priceDownBg,
                   ]}
                 >
                   {!loading && rates ? (
@@ -166,8 +175,8 @@ const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
                         styles.price,
                         styles.yellowText,
                         { fontSize: 20, lineHeight: 25 },
-                        bidPriceIncreased && styles.priceFont,
-                        bidPriceDecreased && styles.priceFont,
+                        priceChanges?.bidPriceIncreased && styles.priceFont,
+                        priceChanges?.bidPriceDecreased && styles.priceFont,
                       ]}
                     >
                       {rates?.ouncePriceUsd?.bid}
@@ -196,8 +205,12 @@ const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
                 <View
                   style={[
                     styles.priceBg,
-                    !loading && askPriceIncreased && styles.priceUpBg,
-                    !loading && askPriceDecreased && styles.priceDownBg,
+                    !loading &&
+                      priceChanges?.askPriceIncreased &&
+                      styles.priceUpBg,
+                    !loading &&
+                      priceChanges?.askPriceDecreased &&
+                      styles.priceDownBg,
                   ]}
                 >
                   {!loading && rates ? (
@@ -206,8 +219,8 @@ const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
                         styles.price,
                         styles.yellowText,
                         { fontSize: 20, lineHeight: 25 },
-                        askPriceDecreased && styles.priceFont,
-                        askPriceIncreased && styles.priceFont,
+                        priceChanges?.askPriceDecreased && styles.priceFont,
+                        priceChanges?.askPriceIncreased && styles.priceFont,
                       ]}
                     >
                       {rates?.ouncePriceUsd?.ask}
@@ -290,8 +303,12 @@ const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
                       {
                         fontSize: 20,
                       },
-                      silverBidPriceIncreased && { color: PRICE_UP_COLOR },
-                      silverBidPriceDecreased && { color: PRICE_DOWN_COLOR },
+                      priceChanges?.silverBidPriceIncreased && {
+                        color: PRICE_UP_COLOR,
+                      },
+                      priceChanges?.silverBidPriceDecreased && {
+                        color: PRICE_DOWN_COLOR,
+                      },
                     ]}
                   >
                     {rates?.silverOuncePriceUsd?.bid}
@@ -322,8 +339,12 @@ const PriceCard: React.FC<PriceCardProps> = ({ rates, loading = false }) => {
                     style={[
                       styles.price,
                       { fontSize: 20 },
-                      silverBidPriceIncreased && { color: PRICE_UP_COLOR },
-                      silverBidPriceDecreased && { color: PRICE_DOWN_COLOR },
+                      priceChanges?.silverBidPriceIncreased && {
+                        color: PRICE_UP_COLOR,
+                      },
+                      priceChanges?.silverBidPriceDecreased && {
+                        color: PRICE_DOWN_COLOR,
+                      },
                     ]}
                   >
                     {rates?.silverOuncePriceUsd?.ask}

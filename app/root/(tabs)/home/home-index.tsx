@@ -1,34 +1,27 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
   StatusBar,
-  Platform,
-  Animated,
-  Easing,
   ScrollView,
   View,
+  RefreshControl,
 } from "react-native";
 import {
   PRIMARY_BACKGROUND_COLOR,
   PRIMARY_BACKGROUND_IMAGE,
 } from "../../../../constants";
-import GoldOzPricing from "../../../../components/home/gold_oz_pricing";
+import PriceCard from "@/components/price-card";
 import PriceChart from "../../../../components/home/price_chart";
 import BottomBanner from "../../../../components/home/bottom_banner";
-import { closeSSE, initializeSSE } from "../../../../services/getRates";
-import { API_URL, USER_ID } from "../../../../config";
 import * as SecureStore from "expo-secure-store";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { useSSE } from "../../../../context/sse-context";
 import { toastConfig } from "../../../../config/toast-config";
-import { GoldLoader } from "@/components/home/custom-home-loader";
 import { GradientWrapper } from "@/components/layout/gradient-wrapper";
-import PriceCard from "@/components/price-card";
 import LogoHeader from "@/components/home/logo-header";
-import PullToRefreshWrapper from "@/components/layout/pull-to-refresh-wrapper";
-import { RefreshControl } from "react-native-gesture-handler";
 import { useFocusEffect } from "expo-router";
+import { API_URL } from "@/config";
 
 /**
  * Interface for metal rates
@@ -71,27 +64,34 @@ export interface GoldOzPricingProps {
 const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [userID, setUserID] = useState<string | undefined>(undefined);
-  const { liveRates } = useSSE();
+  const { liveRates } = useSSE(); // Get live rates from SSE context
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [primaryColor, setPrimaryColor] = useState<string>("");
   const [secondaryColor, setSecondaryColor] = useState<string>("");
 
-  async function getUserID() {
-    try {
-      // Get user ID from secure storage
-      let currUserID = await SecureStore.getItemAsync("device-id");
+  // Fetch the user ID only once on the first render
+  useEffect(() => {
+    const fetchUserID = async () => {
+      try {
+        // Get user ID from secure storage
+        const currUserID = await SecureStore.getItemAsync("device-id");
 
-      // If user ID is not null, update state variable
-      if (currUserID !== null) {
-        setUserID(currUserID);
+        // If user ID is not null, update state variable
+        if (currUserID) {
+          setUserID(currUserID);
+        } else {
+          console.warn("User ID not found in SecureStore.");
+        }
+      } catch (error) {
+        console.error("Error fetching user ID:", error);
       }
-    } catch (error) {
-      // Log error if fetching user ID fails
-      console.error("Error fetching data:", error);
-    }
-  }
+    };
 
+    fetchUserID();
+  }, []); // Empty dependency array ensures this runs only once
+
+  // Refresh handler
   const onRefresh = () => {
     setIsRefreshing(true);
     setIsLoading(true);
@@ -102,7 +102,7 @@ const Home = () => {
     }, 2000);
   };
 
-  // Function to get user company info
+  // Fetch user company info
   const getUserDetail = async () => {
     try {
       // Get user ID from secure storage
@@ -134,6 +134,7 @@ const Home = () => {
     }
   };
 
+  // Fetch user details when the screen is focused
   useFocusEffect(
     React.useCallback(() => {
       getUserDetail();
@@ -143,12 +144,12 @@ const Home = () => {
     }, [])
   );
 
+  // Handle live rates updates
   useEffect(() => {
-    getUserID();
     if (liveRates) {
       setIsLoading(false); // Set loading to false when data is received
     }
-  }, [liveRates]);
+  }, [liveRates]); // Only run when liveRates changes
 
   return (
     <GradientWrapper>
@@ -177,15 +178,12 @@ const Home = () => {
           <View
             style={{
               flex: 1,
-              // paddingHorizontal: 8,
             }}
           >
-            {/* //TODO - fix type errors */}
+            {/* Pass liveRates to PriceCard */}
             <PriceCard loading={isLoading} rates={liveRates as MetalRates} />
           </View>
-          {/* <GoldOzPricing rates={liveRates as MetalRates} /> */}
           <PriceChart rates={liveRates as MetalRates} loading={isLoading} />
-          {/* Add some extra content to ensure scrollability */}
         </ScrollView>
 
         <BottomBanner
@@ -213,44 +211,6 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     paddingHorizontal: 25,
     paddingBottom: 320, // Adjust this value based on your BottomBanner height
-  },
-  bottomBannerContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
-    zIndex: 1000, // Ensure banner stays on top
-  },
-  image: {
-    flex: 1,
-    // backgroundColor: PRIMARY_BACKGROUND_COLOR,
-    padding: 10,
-    paddingHorizontal: 10,
-  },
-  text: {
-    color: "white",
-    fontSize: 42,
-    fontWeight: "bold",
-    textAlign: "center",
-    backgroundColor: "#000000a0",
-  },
-  fullScreen: {
-    flex: 1, // This ensures that the View takes up the full screen
-    justifyContent: "center", // You can adjust alignment as needed
-    alignItems: "center",
-    // backgroundColor: "lightblue", // Adjust the background color as needed
-  },
-
-  container2: {
-    overflow: "hidden",
-  },
-  textContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  text2: {
-    fontSize: 18,
   },
 });
 
