@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   StatusBar,
@@ -22,6 +22,7 @@ import { GradientWrapper } from "@/components/layout/gradient-wrapper";
 import LogoHeader from "@/components/home/logo-header";
 import { useFocusEffect } from "expo-router";
 import { API_URL } from "@/config";
+import ScrollingTextBanner from "../../../../components/home/bottom_banner";
 
 /**
  * Interface for metal rates
@@ -143,7 +144,22 @@ const Home = () => {
       };
     }, [])
   );
-
+  //const scrollOffset = useRef(0); // Keep track of the current scroll position
+  //
+  //const handleScroll = (event: any) => {
+  //  // Get the current scroll position
+  //  const currentOffset = event.nativeEvent.contentOffset.y;
+  //
+  //  // Slow down the scroll by reducing the offset change
+  //  const slowedOffset = scrollOffset.current + (currentOffset - scrollOffset.current) * 0.2;
+  //
+  //  // Update the scroll position
+  //  scrollOffset.current = slowedOffset;
+  //
+  //  // Manually scroll to the slowed position
+  //  event.target.scrollTo({ y: slowedOffset, animated: true});
+  //};
+  //
   // Handle live rates updates
   useEffect(() => {
     if (liveRates) {
@@ -167,6 +183,9 @@ const Home = () => {
           refreshControl={
             <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
           }
+          decelerationRate={0.95} // Slows down the scrolling
+          //onScroll={handleScroll}
+          scrollEventThrottle={16}
         >
           <View
             style={{
@@ -186,9 +205,10 @@ const Home = () => {
           <PriceChart rates={liveRates as MetalRates} loading={isLoading} />
         </ScrollView>
 
-        <BottomBanner
+        <ScrollingTextBanner
           primaryColor={primaryColor}
           secondaryColor={secondaryColor}
+          bannerText="This is a scrolling banner text that loops smoothly!"
         />
 
         <Toast config={toastConfig} />
@@ -210,7 +230,7 @@ const styles = StyleSheet.create({
   scrollViewContent: {
     paddingTop: 60,
     paddingHorizontal: 25,
-    paddingBottom: 320, // Adjust this value based on your BottomBanner height
+    paddingBottom: 220, // Adjust this value based on your BottomBanner height
   },
 });
 
