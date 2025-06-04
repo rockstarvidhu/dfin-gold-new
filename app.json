@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "novis-gold",
+    "name": "Dfin Touch",
     "slug": "novis-gold",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,7 +15,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#C62127"
       },
       "package": "com.novis.novisgold",
       "googleServicesFile": "./google-services.json"
@@ -31,9 +31,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "resizeMode": "cover",
+          "backgroundColor": "#C62127"
         }
       ],
       [

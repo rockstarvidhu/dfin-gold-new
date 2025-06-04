@@ -21,7 +21,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   }
 }
 
-rootProject.name = 'novis-gold'
+rootProject.name = 'Dfin Touch'
 
 dependencyResolutionManagement {
   versionCatalogs {
