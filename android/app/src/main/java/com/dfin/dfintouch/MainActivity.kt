@@ -1,4 +1,4 @@
-package com.novis.novisgold
+package com.dfin.dfintouch
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

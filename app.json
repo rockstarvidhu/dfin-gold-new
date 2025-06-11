@@ -10,14 +10,14 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.novis.novisgold"
+      "bundleIdentifier": "com.dfin.dfintouch"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#C62127"
       },
-      "package": "com.novis.novisgold",
+      "package": "com.dfin.dfintouch",
       "googleServicesFile": "./google-services.json"
     },
     "web": {
@@ -39,9 +39,12 @@
         "expo-notifications",
         {
           "color": "#ffffff",
-          "sounds": ["./assets/sounds/sound.wav"]
+          "sounds": [
+            "./assets/sounds/sound.wav"
+          ]
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

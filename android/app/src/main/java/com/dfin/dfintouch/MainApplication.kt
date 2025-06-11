@@ -1,4 +1,4 @@
-package com.novis.novisgold
+package com.dfin.dfintouch
 
 import android.app.Application
 import android.content.res.Configuration

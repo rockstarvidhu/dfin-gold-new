@@ -86,9 +86,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.novis.novisgold'
+    namespace 'com.dfin.dfintouch'
     defaultConfig {
-        applicationId 'com.novis.novisgold'
+        applicationId 'com.dfin.dfintouch'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

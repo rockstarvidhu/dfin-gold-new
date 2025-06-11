@@ -27,7 +27,7 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="myapp"/>
-        <data android:scheme="com.novis.novisgold"/>
+        <data android:scheme="com.dfin.dfintouch"/>
         <data android:scheme="exp+novis-gold"/>
       </intent-filter>
     </activity>
