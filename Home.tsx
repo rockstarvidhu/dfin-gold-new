@@ -275,7 +275,7 @@ const PriceChart: React.FC<{
         return (
           <div key={index} className="flex items-center py-3 border-b border-gray-700 border-opacity-50">
             <div className="flex-1 text-center">
-              <span className="text-white text-sm font-medium">{item.label}</span>
+              <span className="text-white text-sm font-medium">{item.label} </span>
             </div>
             <div className="w-px h-full bg-gray-600 opacity-30"></div>
             <div className="flex-1 text-center">

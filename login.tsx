@@ -48,8 +48,13 @@ const Toast: React.FC<{
 // API Service (Simplified)
 class ApiService {
   async mobileLogin(payload: { companyCode?: string; deviceId: string }) {
+    console.log("🌐 ApiService.mobileLogin called with payload:", payload);
+
     try {
-      const response = await fetch(`${API_URL}/auth/mobile-login`, {
+      const url = `${API_URL}/auth/mobile-login`;
+      console.log("🌐 Making fetch request to:", url);
+
+      const response = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -57,12 +62,20 @@ class ApiService {
         body: JSON.stringify(payload),
       });
 
+      console.log("🌐 Response status:", response.status);
+      console.log("🌐 Response ok:", response.ok);
+
       if (!response.ok) {
-        throw new Error("Login failed");
+        const errorText = await response.text();
+        console.error("❌ API Error Response:", errorText);
+        throw new Error(`Login failed: ${response.status} - ${errorText}`);
       }
 
-      return await response.json();
+      const jsonData = await response.json();
+      console.log("✅ API Success Response:", jsonData);
+      return jsonData;
     } catch (error) {
+      console.error("❌ ApiService.mobileLogin error:", error);
       throw error;
     }
   }
@@ -104,12 +117,20 @@ const Login: React.FC = () => {
 
   // Initialize device ID
   useEffect(() => {
+    console.log("🔧 Initializing device ID...");
     let storedDeviceId = storage.getItem("device-id");
+    console.log("🔧 Stored device ID from storage:", storedDeviceId);
+
     if (!storedDeviceId) {
+      console.log("🔧 No stored device ID found, generating new one...");
       storedDeviceId = generateDeviceId();
+      console.log("🔧 Generated device ID:", storedDeviceId);
       storage.setItem("device-id", storedDeviceId);
+      console.log("🔧 Device ID saved to storage");
     }
+
     setDeviceId(storedDeviceId);
+    console.log("🔧 Device ID set in state:", storedDeviceId);
   }, []);
 
   // Show toast message
@@ -119,26 +140,43 @@ const Login: React.FC = () => {
 
   // Guest login function
   const guestLogin = async () => {
-    if (!deviceId) return;
+    console.log("🔵 Go to Dfin button clicked!");
+    console.log("🔵 Device ID:", deviceId);
+
+    if (!deviceId) {
+      console.log("❌ No device ID found, returning early");
+      showToast("Device ID not found. Please refresh the page.", "error");
+      return;
+    }
 
     const payload = { deviceId };
+    console.log("🔵 Payload for guest login:", payload);
 
     try {
+      console.log("🔵 Making API request to:", `${API_URL}/auth/mobile-login`);
       const data: LoginResponse = await apiService.mobileLogin(payload);
-      
+      console.log("✅ API response received:", data);
+
       // Store user data
       storage.setItem("user-id", data.id);
       storage.setItem("user-data", JSON.stringify(data));
+      console.log("✅ User data stored successfully");
 
       showToast("Login successful. Welcome back!", "success");
-      
+
       // Redirect to home page (replace with your routing logic)
+      console.log("🔵 Redirecting to home page in 1 second...");
       setTimeout(() => {
+        console.log("🔵 Executing redirect to /home");
         window.location.href = "/home";
       }, 1000);
     } catch (error) {
+      console.error("❌ Guest login failed:", error);
+      console.error("❌ Error details:", {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined
+      });
       showToast("Unable to log in. Please try again later.", "error");
-      console.error("API request failed:", error);
     }
   };
 
@@ -255,14 +293,17 @@ const Login: React.FC = () => {
 
             {/* Guest Login Button */}
             <button
-              onClick={guestLogin}
+              onClick={() => {
+                console.log("🖱️ Go to Dfin button clicked (onClick handler)");
+                guestLogin();
+              }}
               className="w-full h-10 bg-gray-200 rounded-md flex items-center justify-center text-sm font-medium cursor-pointer hover:bg-gray-300 transition-colors"
               style={{
                 color: RED_THEME_COLOR,
                 cursor: 'pointer'
               }}
             >
-              Go to Dfin
+              Go to Dfin 
             </button>
           </div>
         </div>

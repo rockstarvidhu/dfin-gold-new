@@ -1,10 +1,10 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import LiveRate from "../../../../components/home/logo-header";
 import { ScrollView } from "react-native-gesture-handler";
-import { useNavigation, router } from "expo-router";
+import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
 import { NEWS_CONSTANTS, RED_BG } from "../../../../constants";
 
@@ -60,18 +60,24 @@ const NewsDetail: React.FC<NewsDetailProps> = () => {
     return timeFormatted;
   }
 
-  const navigation = useNavigation();
-
   const handleBack = () => {
-    navigation.goBack();
+    console.log("🔙 News detail back button pressed");
+    router.back();
   };
 
   return (
     <SafeAreaView style={styles.safeAreaContainer}>
       <View style={styles.titleContainer}>
-        <TouchableOpacity onPress={handleBack}>
-          <Ionicons name="arrow-back-outline" size={24} color="white" />
-        </TouchableOpacity>
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            { opacity: pressed ? 0.7 : 1 }
+          ]}
+          hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+          onPress={handleBack}
+        >
+          <Text style={styles.backArrow}>←</Text>
+        </Pressable>
 
         <View style={styles.newsTitleContainer}>
           <Text style={styles.titleStyle}>
@@ -111,6 +117,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 30,
     paddingHorizontal: 20,
+  },
+  backButton: {
+    width: 60,
+    height: 60,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 30,
+    marginLeft: -10,
+  },
+  backArrow: {
+    fontSize: 24,
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
   },
   newsTitleContainer: {
     flex: 1,

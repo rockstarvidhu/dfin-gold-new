@@ -100,21 +100,17 @@ const LogoHeader: React.FC<HeaderProps> = ({
       {showDates && (
         <>
           <View style={styles.sideContainer}>
-            <Feather
-              name="clock"
-              size={28}
-              color="#FFCB84"
-              style={
-                {
-                  // marginTop: 10,
-                }
-              }
+            <Image
+              source={require("../../assets/uae-flag.png")}
+              style={styles.flagImage}
+              resizeMode="contain"
             />
             <Text
               style={{
                 fontSize: 12,
                 fontFamily: "Manrope-Bold",
                 color: "#FFCB84",
+                marginTop: 4, // Add space between flag and time
               }}
             >
               {dateTime.formattedTime}
@@ -151,7 +147,7 @@ const LogoHeader: React.FC<HeaderProps> = ({
             </Text>
             <Text
               style={{
-                fontSize: 8,
+                fontSize: 10, // Increased from 8 to 10
                 fontFamily: "Manrope-Medium",
                 color: "#FFCB84",
               }}
@@ -232,14 +228,19 @@ const styles = StyleSheet.create({
   centerContainer: {
     position: "absolute",
     left: "50%",
-    transform: [{ translateX: -59 / 2 }],
+    transform: [{ translateX: -70 / 2 }], // Adjusted for new logo width
     alignItems: "center",
   },
   image: {
-    height: 93,
-    width: 59,
+    height: 110, // Increased from 93 to 110
+    width: 70,   // Increased from 59 to 70
     marginTop: -20,
     // objectFit: "scale-down",
+  },
+  flagImage: {
+    height: 35,
+    width: 28,
+    borderRadius: 4, // Optional: adds rounded corners to the flag
   },
   dropdownButton: {
     position: "absolute",

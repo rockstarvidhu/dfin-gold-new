@@ -201,7 +201,7 @@ const PriceChart: React.FC<PriceChartProps> = ({ rates, loading = false }) => {
             <Text style={styles.goldTitleText}>
               {theta === "gramPrice" || theta === "gramNineOneSix" ? (
                 <>
-                  GRAM <Text style={styles.subTitleText}>24K</Text>
+                  GRAM <Text style={styles.subTitleText}> {theta === "gramPrice" ? "24K" : "22K"}</Text>
                 </>
               ) : theta === "ttbPrice" ? (
                 "TTB"

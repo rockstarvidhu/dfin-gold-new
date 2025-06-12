@@ -2,6 +2,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
   ScrollView,
@@ -18,7 +19,7 @@ import { NEWS_CONSTANTS, RED_BG } from "../../../../constants";
 import { FontAwesome } from "@expo/vector-icons";
 import { NewsCardLoader } from "@/components/home/custom-loader";
 import NewsCard from "../../../../components/news/news-card";
-import { useNavigation } from "expo-router";
+import { router } from "expo-router";
 
 const News = () => {
   const { width, height } = useWindowDimensions();
@@ -68,7 +69,7 @@ const News = () => {
       // setIsRefreshing(false); // Hide refresh loader
     }
   };
-  const navigation = useNavigation();
+
 
   // Pull-to-refresh handler
   const onRefresh = () => {
@@ -107,17 +108,23 @@ const News = () => {
     <SafeAreaView style={styles.safeAreaContainer}>
       {/* Header */}
       <View style={styles.headerContainer}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            { opacity: pressed ? 0.7 : 1 }
+          ]}
+          hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+          onPress={() => {
+            console.log("🔙 News back button pressed");
+            router.back();
+          }}
         >
-          <Ionicons name="arrow-back-outline" size={24} color="white" />
-        </TouchableOpacity>
+          <Text style={styles.backArrow}>←</Text>
+        </Pressable>
+
         <View style={styles.titleContainer}>
           <Text style={styles.titleText}>{NEWS_CONSTANTS.NEWS_TITLE}</Text>
         </View>
-        {/* Empty view to balance the back button and center the title */}
-        <View style={styles.backButton} />
       </View>
 
       {/* News List with Pull-to-Refresh */}
@@ -176,22 +183,27 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     marginBottom: 10,
     marginTop: 30,
     paddingHorizontal: 20,
   },
   backButton: {
-    width: 24,
-    height: 24,
+    width: 60,
+    height: 60,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 30,
+    marginLeft: -10,
+  },
+  backArrow: {
+    fontSize: 24,
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
   },
   titleContainer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
+    flex: 1,
     alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
   },
   titleText: {
     fontSize: 16,

@@ -2,9 +2,11 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,15 +18,14 @@ import { Api } from "../../../api/api";
 import { API_URL } from "../../../config";
 import { NOTIFICATION_CONSTANTS, RED_BG } from "../../../constants";
 import { Entypo } from "@expo/vector-icons";
-import { useNavigation } from "expo-router";
+import { router } from "expo-router";
 import { NotificationShimmerLoader } from "@/components/home/custom-home-loader";
 import { NotificationLoader } from "@/components/home/custom-loader";
 
 const Notifications = () => {
   const { height } = useWindowDimensions();
 
-  // Hook to navigate between screens
-  const navigaion = useNavigation();
+  // Navigation function for back button
 
   // Instance of API service
   const apiService = new Api();
@@ -122,12 +123,19 @@ const Notifications = () => {
     <SafeAreaView style={styles.safeAreaView}>
       <View style={styles.viewRow}>
         {/* Back Button */}
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigaion.goBack()}
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            { opacity: pressed ? 0.7 : 1 }
+          ]}
+          hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+          onPress={() => {
+            console.log("🔙 Back button pressed");
+            router.back();
+          }}
         >
-          <Ionicons name="arrow-back-outline" size={24} color="white" />
-        </TouchableOpacity>
+          <Text style={styles.backArrow}>←</Text>
+        </Pressable>
 
         {/* Title Container */}
         <View style={styles.viewCenter}>
@@ -135,9 +143,6 @@ const Notifications = () => {
             {NOTIFICATION_CONSTANTS.NOTIFICATION_TITLE}
           </Text>
         </View>
-
-        {/* Empty view to balance the back button and center the title */}
-        <View style={styles.backButton} />
       </View>
       <ScrollView
         onScroll={handleScroll}
@@ -192,22 +197,28 @@ const styles = StyleSheet.create({
   viewRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     marginBottom: 10,
     marginTop: 30,
     paddingHorizontal: 20,
   },
   backButton: {
-    width: 24,
-    height: 24,
-  },
-  viewCenter: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    alignItems: "center",
+    width: 60, // Much larger touch area for iOS
+    height: 60, // Much larger touch area for iOS
     justifyContent: "center",
-    zIndex: 1,
+    alignItems: "center",
+    borderRadius: 30,
+    marginLeft: -10, // Adjust positioning
+  },
+  backArrow: {
+    fontSize: 24,
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+
+  viewCenter: {
+    flex: 1,
+    alignItems: "center",
   },
   textTitle: {
     fontSize: 16,

@@ -34,13 +34,23 @@ const ContactItem: React.FC<ContactUsProps> = ({
         if (type === "call") {
           Linking.openURL(`tel:${value}`);
         } else if (type === "chat") {
-          const canOpen = await Linking.canOpenURL(
-            `whatsapp://send?text=hello&phone=${value}`
-          );
-
+          // Format phone number to ensure it works with WhatsApp
+          const formattedPhone = value.replace(/[^\d]/g, '');
+          const whatsappUrl = `whatsapp://send?text=hello&phone=${formattedPhone}`;
+          let canOpen
+          
+          try {
+            canOpen = await Linking.canOpenURL(whatsappUrl);
+            console.log("WhatsApp availability:", canOpen);
+          } catch (error) {
+            console.error("Error checking WhatsApp:", error);
+            canOpen = false;
+          }
           if (canOpen) {
+            console.log(value)
             Linking.openURL(`whatsapp://send?text=hello&phone=${value}`);
           } else {
+            console.log("isue")
             // Customized alert
             Alert.alert(
               "WhatsApp Not Available",

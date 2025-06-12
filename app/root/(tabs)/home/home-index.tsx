@@ -197,6 +197,7 @@ const Home = () => {
           <View
             style={{
               flex: 1,
+              // overflow: "visible", // Allow child elements to overflow
             }}
           >
             {/* Pass liveRates to PriceCard */}
@@ -231,6 +232,7 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     paddingHorizontal: 25,
     paddingBottom: 220, // Adjust this value based on your BottomBanner height
+    overflow: "visible", // Allow floating elements to be visible
   },
 });
 

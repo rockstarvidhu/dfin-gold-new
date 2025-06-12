@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   StatusBar,
   StyleSheet,
@@ -32,6 +33,8 @@ const Login = () => {
   const apiService = new Api();
 
   const [expoPushToken, setExpoPushToken] = useState("");
+  const [isGuestLoading, setIsGuestLoading] = useState(false);
+  const [isContinueLoading, setIsContinueLoading] = useState(false);
 
   // Function to get device ID
   const getDeviceId = async () => {
@@ -43,19 +46,37 @@ const Login = () => {
 
   // Function for guest login
   const guestLogin = async () => {
-    // Get device ID using expo-device
-    const deviceId = await SecureStore.getItemAsync("device-id");
-    // const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]";
-    //const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]"
-    setExpoPushToken(deviceId ?? "");
-    if (!deviceId) return;
+    console.log("🔵 Go to Dfin button clicked!");
+    setIsGuestLoading(true);
+
+    try {
+      // Get device ID using expo-device
+      const deviceId = await SecureStore.getItemAsync("device-id") ?? "dd"
+      console.log("🔵 Device ID from SecureStore:", deviceId);
+
+      // const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]";
+      //const deviceId = "ExponentPushToken[Sd3H8rOgJDs-EKfHlYpSAm]"
+      setExpoPushToken(deviceId ?? "");
+
+      if (!deviceId) {
+        console.log("❌ No device ID found, returning early");
+        Toast.show({
+          type: "error",
+          text1: "Device ID not found.",
+          text2: "Please restart the app.",
+        });
+        return;
+      }
 
     // Prepare the payload with the device ID
     const payload = {
       deviceId: deviceId,
     };
+    console.log("🔵 Payload for guest login:", payload);
+    console.log("🔵 API_URL:", API_URL);
 
     try {
+      console.log("🔵 Making API request...");
       // Make the API request for mobile login
       const data: any = await apiService.auth.authControllerMobileLogin(
         payload,
@@ -64,6 +85,7 @@ const Login = () => {
           format: "json",
         }
       );
+      console.log("✅ API response received:", data);
 
       // Convert the user data to a string
       const userDataString = JSON.stringify(data);
@@ -71,6 +93,7 @@ const Login = () => {
       // Store the user ID and user data in secure storage
       await SecureStore.setItemAsync("user-id", data?.id);
       await SecureStore.setItemAsync("user-data", userDataString);
+      console.log("✅ User data stored successfully");
 
       setTimeout(() => {
         Toast.show({
@@ -80,32 +103,62 @@ const Login = () => {
         });
       }, 500);
 
-      // Replace the current route with the root route
-      router.replace("/root/(tabs)/home/home-index");
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: "Unable to log in.",
-        text2: "Please try again later.",
-      });
+        console.log("🔵 Navigating to home page...");
+        // Replace the current route with the root route
+        router.replace("/root/(tabs)/home/home-index");
+      } catch (error) {
+        console.error("❌ Guest login failed:", error);
+        console.error("❌ Error details:", {
+          message: error instanceof Error ? error.message : 'Unknown error',
+          stack: error instanceof Error ? error.stack : undefined,
+          fullError: error
+        });
 
-      console.error("API request failed:", error);
+        Toast.show({
+          type: "error",
+          text1: "Unable to log in.",
+          text2: "Please try again later.",
+        });
+      }
+    } finally {
+      setIsGuestLoading(false);
     }
   };
 
   // Function for login with company code
   const login = async () => {
-    // Get device ID using expo-device
-    const deviceId = await SecureStore.getItemAsync("device-id");
-    if (!deviceId) return;
+    // Validate company code before proceeding
+    if (!companyCode || companyCode.trim().length === 0) {
+      Toast.show({
+        type: "error",
+        text1: "Company code required",
+        text2: "Please enter your company reference code.",
+      });
+      return;
+    }
 
-    // Prepare the payload with the company code and device ID
-    const payload = {
-      companyCode: companyCode,
-      deviceId: deviceId,
-    };
+    if (companyCode.trim().length <= 5) {
+      Toast.show({
+        type: "error",
+        text1: "Invalid company code",
+        text2: "Company code must be more than 5 characters.",
+      });
+      return;
+    }
+
+    setIsContinueLoading(true);
 
     try {
+      // Get device ID using expo-device
+      const deviceId = await SecureStore.getItemAsync("device-id")
+      if (!deviceId) return;
+
+      // Prepare the payload with the company code and device ID
+      const payload = {
+        companyCode: companyCode.trim(),
+        deviceId: deviceId,
+      };
+
       // Make the API request for mobile login
       const data: any = await apiService.auth.authControllerMobileLogin(
         payload,
@@ -137,6 +190,8 @@ const Login = () => {
         text1: "Login failed.",
         text2: "Please check your credentials.",
       });
+    } finally {
+      setIsContinueLoading(false);
     }
   };
 
@@ -181,23 +236,43 @@ const Login = () => {
               <TouchableOpacity
                 style={styles.activeBtn}
                 onPress={() => {
-                  login();
+                  if (!isContinueLoading) {
+                    login();
+                  }
                 }}
+                disabled={isContinueLoading}
               >
                 <View
                   style={[
                     styles.gradientBtn,
                     {
                       backgroundColor: YELLOW_COLOR,
+                      opacity: isContinueLoading ? 0.7 : 1,
                     },
                   ]}
                 >
-                  <Text style={styles.continueText}>Continue</Text>
+                  {isContinueLoading ? (
+                    <ActivityIndicator size="small" color="white" />
+                  ) : (
+                    <Text style={styles.continueText}>Continue</Text>
+                  )}
                 </View>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity style={styles.inactiveBtn}>
-                <Text style={styles.inactiveText}>Continue</Text>
+              <TouchableOpacity
+                style={styles.inactiveBtn}
+                onPress={() => {
+                  if (!isContinueLoading) {
+                    login();
+                  }
+                }}
+                disabled={isContinueLoading}
+              >
+                {isContinueLoading ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text style={styles.inactiveText}>Continue</Text>
+                )}
               </TouchableOpacity>
             )}
 
@@ -210,11 +285,22 @@ const Login = () => {
 
             <TouchableOpacity
               onPress={() => {
-                guestLogin();
+                if (!isGuestLoading) {
+                  console.log("🖱️ Go to Dfin button pressed (TouchableOpacity)");
+                  guestLogin();
+                }
               }}
-              style={styles.goToNovisContainer}
+              style={[
+                styles.goToNovisContainer,
+                { opacity: isGuestLoading ? 0.7 : 1 }
+              ]}
+              disabled={isGuestLoading}
             >
-              <Text style={styles.goToNovisText}>Go to Dfin</Text>
+              {isGuestLoading ? (
+                <ActivityIndicator size="small" color={RED_THEME_COLOR} />
+              ) : (
+                <Text style={styles.goToNovisText}>Go to Dfin</Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>

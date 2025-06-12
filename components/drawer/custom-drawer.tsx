@@ -35,51 +35,50 @@ const CustomDrawerContent = forwardRef<CustomDrawerContentRef, any>(
 
     // Define the logout function
     const logout = async () => {
-      // Retrieve the device ID from secure storage
-      const deviceId: any = await SecureStore.getItemAsync("device-id");
+      console.log("🔴 Logout initiated");
 
-      // Prepare the payload for the logout request
-      const payload = {
-        deviceId: deviceId,
-      };
-
+      // Always clear storage first - this ensures logout happens regardless of API
       try {
-        // Make the logout request to the API
-        const data: any = await apiService.auth.authControllerLogoutMobile(
-          payload,
-          {
+        console.log("🔴 Clearing user data from storage...");
+        await SecureStore.deleteItemAsync("user-id");
+        await SecureStore.deleteItemAsync("user-data");
+        console.log("✅ User data cleared from storage");
+      } catch (storageError) {
+        console.error("❌ Error clearing storage:", storageError);
+        // Continue with logout even if storage clearing fails
+      }
+
+      // Try to call logout API (but don't depend on it for actual logout)
+      try {
+        const deviceId: any = await SecureStore.getItemAsync("device-id");
+
+        if (deviceId) {
+          const payload = { deviceId: deviceId };
+          console.log("🔴 Calling logout API...");
+
+          await apiService.auth.authControllerLogoutMobile(payload, {
             baseUrl: API_URL,
             format: "json",
-          }
-        );
-
-        // If the logout was successful (status 200)
-        if (data?.status == 200) {
-          // Remove the user ID and user data from secure storage
-          await SecureStore.deleteItemAsync("user-id");
-          await SecureStore.deleteItemAsync("user-data");
-
-          // Show a success toast message after a delay
-          setTimeout(() => {
-            Toast.show({
-              type: "success",
-              text1: "Logout successful.",
-              text2: "See you soon!",
-            });
-          }, 500);
-
-          // Redirect the user to the login page
-          router.replace("/login");
+          });
+          console.log("✅ Logout API call successful");
         }
-      } catch (error) {
-        Toast.show({
-          type: "error",
-          text1: "Logout failed.",
-          text2: "Please try again.",
-        });
-        // Handle any errors that occurred during the API request
-        console.error("API request failed:", error);
+      } catch (apiError) {
+        console.error("❌ Logout API failed (but continuing with logout):", apiError);
+        // Don't show error toast - user is still logged out locally
       }
+
+      // Always show success message and redirect
+      setTimeout(() => {
+        Toast.show({
+          type: "success",
+          text1: "Logout successful.",
+          text2: "See you soon!",
+        });
+      }, 500);
+
+      console.log("🔴 Redirecting to login page...");
+      // Always redirect to login page
+      router.replace("/login");
     };
 
     const [primaryColor, setPrimaryColor] = useState<string>("");
