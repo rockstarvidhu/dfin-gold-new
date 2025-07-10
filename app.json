@@ -2,7 +2,7 @@
   "expo": {
     "name": "Dfin Touch",
     "slug": "novis-gold",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "myapp",
@@ -18,7 +18,9 @@
         "backgroundColor": "#C62127"
       },
       "package": "com.dfin.dfintouch",
-      "googleServicesFile": "./google-services.json"
+      "packageAliases": ["com.novi.novgold"],
+      "googleServicesFile": "./google-services.json",
+      "targetSdkVersion": 35
     },
     "web": {
       "bundler": "metro",

@@ -216,26 +216,30 @@ const styles = StyleSheet.create({
   mainContainer: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     width: "100%",
     position: "relative",
+    // Removed justifyContent: "space-between" to allow center flex
   },
   sideContainer: {
     alignItems: "center",
-    // paddingTop: 10,
-    // marginTop: 10,
+    width: 56, // Reduced width for side containers
+    zIndex: 2,
   },
   centerContainer: {
-    position: "absolute",
-    left: "50%",
-    transform: [{ translateX: -70 / 2 }], // Adjusted for new logo width
+    flex: 1,
     alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
+    height: 76, // Slightly reduced height to minimize bottom space
   },
   image: {
-    height: 110, // Increased from 93 to 110
-    width: 70,   // Increased from 59 to 70
-    marginTop: -20,
-    // objectFit: "scale-down",
+    width: "100%",
+    height: "100%",
+    maxWidth: 200, // Slightly reduced max width
+    maxHeight: 80, // Match the header height
+    // Removed aspectRatio and marginTop
+    resizeMode: "contain",
+    marginBottom: -2, // Slightly reduce bottom padding
   },
   flagImage: {
     height: 35,

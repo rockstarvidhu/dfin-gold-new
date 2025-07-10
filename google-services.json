@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:220250387357:android:a9adf05ac9662549c63574",
+        "android_client_info": {
+          "package_name": "com.dfin.dfintouch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLb83p41icSkrOsxXUul71u9ztiLjuw8E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:220250387357:android:27e35dfd7f1a5e92c63574",
         "android_client_info": {
           "package_name": "com.novis.novisgold"

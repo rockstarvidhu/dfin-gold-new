@@ -35,7 +35,7 @@ const ContactItem: React.FC<ContactUsProps> = ({
           Linking.openURL(`tel:${value}`);
         } else if (type === "chat") {
           // Format phone number to ensure it works with WhatsApp
-          const formattedPhone = value.replace(/[^\d]/g, '');
+          const formattedPhone = String(value || '').replace(/[^\d]/g, '');
           const whatsappUrl = `whatsapp://send?text=hello&phone=${formattedPhone}`;
           let canOpen
           
@@ -46,6 +46,8 @@ const ContactItem: React.FC<ContactUsProps> = ({
             console.error("Error checking WhatsApp:", error);
             canOpen = false;
           }
+
+          console.log("canOpen", canOpen)
           if (canOpen) {
             console.log(value)
             Linking.openURL(`whatsapp://send?text=hello&phone=${value}`);
