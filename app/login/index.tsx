@@ -137,11 +137,11 @@ const Login = () => {
       return;
     }
 
-    if (companyCode.trim().length <= 5) {
+    if (companyCode.trim().length < 4) {
       Toast.show({
         type: "error",
         text1: "Invalid company code",
-        text2: "Company code must be more than 5 characters.",
+        text2: "Company code should be at least 4 characters."
       });
       return;
     }
@@ -223,7 +223,7 @@ const Login = () => {
             value={companyCode}
             onChangeText={(text) => {
               setCompanyCode(text);
-              if (text.length > 5) {
+              if (text.length >= 4) {
                 changeBtnStats(true);
               } else {
                 changeBtnStats(false);
