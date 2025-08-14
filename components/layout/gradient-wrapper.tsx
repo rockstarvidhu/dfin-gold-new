@@ -23,7 +23,7 @@ export const GradientWrapper: React.FC<GradientWrapperProps> = ({
           margin: 0,
           padding: 0,
         },
-        // style,
+        style,
       ]}
     >
       <Svg
@@ -54,7 +54,12 @@ export const GradientWrapper: React.FC<GradientWrapperProps> = ({
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#grad)" />
       </Svg>
-      <View style={[styles.contentContainer, { paddingTop: insets.top }]}>
+      <View
+        style={[
+          styles.contentContainer,
+          { paddingTop: insets.top, paddingBottom: insets.bottom },
+        ]}
+      >
         {children}
       </View>
     </View>

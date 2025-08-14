@@ -18,7 +18,7 @@ import AlertLoader from "../../../../components/home/alert_loader";
 import Toast from "react-native-toast-message";
 import { RATE_ALERT_CONSTANTS } from "../../../../constants/rate-alert";
 import { useSSE } from "../../../../context/sse-context";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CARD_BACKGROUND_COLOR,
   CARD_BORDER_COLOR,
@@ -52,6 +52,7 @@ interface LiveRates {
 }
 
 const Notifications = () => {
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState([
     { label: "Gold OZ", value: "ouncePriceUsd" },
     { label: "Silver OZ", value: "silverOuncePriceUsd" },
@@ -381,6 +382,7 @@ const Notifications = () => {
           contentContainerStyle={[
             styles.scrollContent,
             isKeyboardVisible && styles.scrollContentKeyboard,
+            { paddingBottom: 40 + Math.max(insets.bottom, 0) },
           ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { View, TouchableOpacity, StyleSheet, Keyboard } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_BAR_COLOR } from "../../../../constants";
 import { useNavigation } from "@react-navigation/native";
 import { Entypo, MaterialIcons } from "@expo/vector-icons";
@@ -9,6 +10,7 @@ import * as SecureStore from "expo-secure-store";
 import { API_URL } from "@/config";
 
 export const MyTabBar: React.FC<any> = ({ state, descriptors, navigation }) => {
+  const insets = useSafeAreaInsets();
   const [primaryColor, setPrimaryColor] = useState<string>("");
   const [secondaryColor, setSecondaryColor] = useState<string>("");
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
@@ -86,9 +88,15 @@ export const MyTabBar: React.FC<any> = ({ state, descriptors, navigation }) => {
   };
   const navigationUtility: any = useNavigation();
   return (
-    <View style={[styles.tabBarContainer, isKeyboardVisible && styles.hidden]}>
-      <View style={styles.tabBarShadow}>
-        <View style={styles.tabBarInner}>
+    <View
+      style={[
+        styles.tabBarContainer,
+        isKeyboardVisible && styles.hidden,
+        { paddingBottom: Math.max(insets.bottom, 0) },
+      ]}
+    >
+      <View style={[styles.tabBarShadow]}>
+        <View style={[styles.tabBarInner]}>
           {state.routes.map((route: any, index: any) => {
             const { options } = descriptors[route.key];
             const label =

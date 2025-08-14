@@ -14,7 +14,7 @@ import PriceCard from "@/components/price-card";
 import PriceChart from "../../../../components/home/price_chart";
 import BottomBanner from "../../../../components/home/bottom_banner";
 import * as SecureStore from "expo-secure-store";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { useSSE } from "../../../../context/sse-context";
 import { toastConfig } from "../../../../config/toast-config";
@@ -63,6 +63,7 @@ export interface GoldOzPricingProps {
 }
 
 const Home = () => {
+  const insets = useSafeAreaInsets();
   const [isLoading, setIsLoading] = useState(true);
   const [userID, setUserID] = useState<string | undefined>(undefined);
   const { liveRates } = useSSE(); // Get live rates from SSE context
@@ -178,7 +179,11 @@ const Home = () => {
 
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={styles.scrollViewContent}
+          contentContainerStyle={[
+            styles.scrollViewContent,
+            // Add safe-area bottom + banner height so content isn't hidden behind nav bar
+            { paddingBottom: 220 + Math.max(insets.bottom, 0) },
+          ]}
           showsVerticalScrollIndicator={true}
           refreshControl={
             <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
@@ -212,7 +217,7 @@ const Home = () => {
           bannerText="This is a scrolling banner text that loops smoothly!"
         />
 
-        <Toast config={toastConfig} />
+        <Toast config={toastConfig as any} />
       </View>
     </GradientWrapper>
   );
@@ -231,7 +236,7 @@ const styles = StyleSheet.create({
   scrollViewContent: {
     paddingTop: 60,
     paddingHorizontal: 25,
-    paddingBottom: 220, // Adjust this value based on your BottomBanner height
+  paddingBottom: 220, // base value; additional safe-area added dynamically
     overflow: "visible", // Allow floating elements to be visible
   },
 });

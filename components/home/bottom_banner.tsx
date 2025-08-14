@@ -2,6 +2,7 @@
 import { BANNER_CONSTANTS } from "@/constants";
 import React, { useRef, useLayoutEffect, useState } from "react";
 import { View, Text, Animated, Easing, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ScrollingTextBannerProps {
   primaryColor: string;
@@ -14,6 +15,7 @@ const ScrollingTextBanner: React.FC<ScrollingTextBannerProps> = ({
   secondaryColor,
   bannerText,
 }) => {
+  const insets = useSafeAreaInsets();
   const [containerWidth, setContainerWidth] = useState(0);
   const [textWidth, setTextWidth] = useState(0);
 
@@ -51,7 +53,15 @@ const ScrollingTextBanner: React.FC<ScrollingTextBannerProps> = ({
   return (
     <View
       onLayout={handleContainerLayout}
-      style={[styles.container, { backgroundColor: primaryColor }]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: primaryColor,
+          // Lift the banner above the Android navigation bar / gesture area
+          bottom: Math.max(insets.bottom, 0),
+          marginBottom: 0,
+        },
+      ]}
     >
       <Animated.View
         style={[
@@ -82,9 +92,9 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignItems: "center",
     position: "absolute",
-    bottom: 0,
+  bottom: 0, // Will be overridden by insets.bottom dynamically
     overflow: "hidden", // Prevent overflow
-    marginBottom: 5,
+  marginBottom: 5,
 
   },
   animatedView: {
